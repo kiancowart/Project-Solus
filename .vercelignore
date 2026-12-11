@@ -1,0 +1,11 @@
+# Author guide and puzzle keys. The player site must not serve these.
+internal_docs
+
+# Private vault and local tooling
+lore
+.vercel
+.git
+
+# macOS AppleDouble copies that are not part of the site
+._*
+**/._*

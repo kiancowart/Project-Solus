@@ -5,4 +5,7 @@ lore
 .DS_Store
 *.swp
 
+# Vercel CLI link metadata (org and project ids). Git deploys do not need this.
+.vercel
+
 # Note: `_internal/` is agent/dev reference (kept in git; not linked from the site UI)
