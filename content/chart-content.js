@@ -3,8 +3,9 @@
  * chart-content.js — ALL SYSTEM CHART DISPLAY COPY
  * =============================================================================
  * Edit this file for every text panel in Cartography (Stellar Chart).
- * Draft planet / moon writeups in Obsidian: lore/Player Facing/Planets/,
- * then promote here manually (same pattern as Flight Log).
+ * Player-facing chart copy lives in Obsidian:
+ * lore/Player Facing/Storyteller Suite/
+ * Promote from those notes into this file manually (same pattern as Flight Log).
  *
  *   CHART_SHELL     — idle / error / system archive footer
  *   SYSTEM_CHART    — orbit map geometry + moon readouts
@@ -86,11 +87,11 @@ export const SYSTEM_CHART = {
     meta: "UROS · CURRENT LOC ▽",
     /** Body paragraph (chart-sturm__blurb) */
     blurb:
-      `Sturm is one of many moons of Uros considered to be Splinter Nation territory. It is also considered one of the most habitable moons in Uros' orbit. It hovers closer to its parent's surface than its brother and sister moons, being within the inner orbit closer to Uros' rings. The moon has an extensive history that has resulted in its current environment.
+      `Sturm is one of many moons of Uros considered to be Splinter Nation territory. It is also considered one of the most habitable moons in Uros' orbit. It hovers closer to its parent's surface than its brother and sister moons, within the inner orbit nearer Uros' rings. The moon has an extensive history that has resulted in its current environment.
       <br><br>
-      Most Uros moons are rather cold due to their distance from the central sun. However, Sturm's atmosphere and ozone layer serve to magnify the rays of the sun, leading to the moon being far hotter than its siblings and therefore developing a vastly different environment with its own water cycle. Sturm's surface is primarily white sands, broken up by dense rainforests. These forests are most prevalent in areas where the sun's heat is most concentrated. Water often gets 'trapped' within these forests' radius, making them places where life can thrive. The coolest regions of the moon would be at either pole, where there are large collections of ice over miles of water.
+      Most Uros moons are rather cold due to their distance from the central sun. However, Sturm's atmosphere and ozone layer serve to magnify the rays of the sun, leading to the moon being far hotter than its siblings and therefore developing a vastly different environment with its own water cycle. Sturm's surface is primarily white sands, broken up by dense rainforests. These forests are most prevalent where the sun's heat is most concentrated. Water often gets trapped within these forests, making them places where life can thrive. The coolest regions of the moon are at either pole, where there are large collections of ice over miles of water.
       <br><br>
-      Sturm's unique environment is the result of events that took place when its parent planet went by an older name: <b>Zezura</b>. During the First Belt War, the Empire launched Holy Crusades in Zezurian Belt Orbit to claim contested territory. However, resistance from old Zezura resulted in this planet getting its name: A place of great turbulence, a storm. This conflict impeded the Empire's efforts to terraform and claim the moon, but did not cease them entirely. When the First Belt War came to an end, Sturm was in turn abandoned, and all that was left there would be the dregs of the Zezurian crusades. The moon is a residual, its population hailing from all over the system, and its environment a mixture of environments made by incomplete terraforming and great battles. `,
+      Sturm's unique environment is the result of events that took place when its parent planet went by an older name: <b>Zezura</b>. During the First Belt War, the Empire launched Holy Crusades in Zezurian Belt Orbit to claim contested territory. However, resistance from old Zezura resulted in this moon receiving its name: a place of great turbulence, a storm. This conflict impeded the Empire's efforts to terraform and claim the moon, but did not cease them entirely. When the First Belt War came to an end, Sturm was in turn abandoned, and all that was left there were the dregs of the Zezurian crusades. The moon is a residual, its population hailing from all over the system, and its environment a mixture produced by incomplete terraforming and great battles.`,
   },
 
   /* ----- MOON — NU LUNAE / ENKIDU-1 (Teavicta ? mark) ----- */
@@ -125,13 +126,13 @@ export const PLANET_DOSSIERS = {
     title: "QAMOR",
     sealId: "devotion",
     facts:
-      `The planet closest to The Nine's sun, it is one of the hottest worlds in The Nine, while also dropping to some of the coldest temperatures during nightfall. Qamor's surface inhospitability made it difficult to grow colonies or terraform the planet, even with Empire technology. As such, the primary purpose of Qamor quickly became the harvest of its resources: primarily metal. In the time the planet has been under Empire control, the entirety of the planet has been converted into the largest mining site in The Nine. Eighty-five percent of Qamor's population is composed of working miners who live and work beneath the surface.
+      `Qamor, the planet closest to The Nine's sun, is one of the hottest worlds in The Nine, while also dropping to some of the coldest temperatures during nightfall. Qamor's inhospitable surface made it difficult to grow colonies or terraform the planet, even with Empire technology. As such, the primary purpose of Qamor quickly became the harvest of its resources, primarily metal. In the time the planet has been under Empire control, the entirety of the planet has been converted into the largest mining site in The Nine. Eighty-five percent of Qamor's population is composed of working miners who live and work beneath the surface.
       <br><br>
-      The internal structure of Qamor is very hollow, allowing for the construction of working habitats for the miners that are set around one another due to the bizarre gravity existing within the planet. 
+      The internal structure of Qamor is very hollow, allowing for the construction of working habitats for the miners that are set around one another due to the bizarre gravity within the planet.
       <br><br>
-      The metal harvested from the planet accounts for a massive portion of the Empire's weapon, armor, and vehicle production. Additionally, what gasses are harvested are also exported for the purpose of other technologies, including agriculture.`,
+      The metal harvested from the planet accounts for a massive portion of the Empire's weapon, armor, and vehicle production. Additionally, the gases that are harvested are also exported for other technologies, including agriculture.`,
     sealWhy:
-      `The seal of <b>Devotion</b> is represented by Qamor. The faith and loyalty to the Empress of the population of Qamor carriers is from which Arkhidian derives its resources and vast armory.`
+      `The seal of <b>Devotion</b> is represented by Qamor. The faith and loyalty of Qamor's population to the Empress is that from which Arkhidian derives its resources and vast armory.`
   },
 
   /* ----- PLANET — IKEPH ----- */
@@ -139,24 +140,24 @@ export const PLANET_DOSSIERS = {
     title: "IKEPH",
     sealId: "erudition",
     facts:
-      `Ikeph is the second-closest planet to the center of the Nine. The planet has been under Arkhidian control since the Empire's inception. Its name, meaning "Great Forest", was given to it on account of Ikeph possessing the densest biosphere among The Nine. 
+      `Ikeph is the second-closest planet to the center of The Nine. The planet has been under Arkhidian control since the Empire's inception. Its name, meaning "Great Forest", was given to it on account of Ikeph possessing the densest biosphere among The Nine.
       <br><br>
-      While Deshret was the first planet to be fully terraformed, Ikeph crusades and terraformation took place concurrently. As such, Ikeph's current environment is the result of several hundred years of Arkhidian terraformation and testing. In fact, Ikeph's terraformation made it one of the earliest planets to develop a breathable atmosphere. Ikeph would go on to be used to produce a breathable atmosphere for multiple Empire-owned celestial bodies. However, the primary export of the planet is not its breathable gas, but instead the great deal of food that is produced on its surface.
+      While Deshret was the first planet to be fully terraformed, the Ikeph crusades and its terraformation took place concurrently. As such, Ikeph's current environment is the result of several hundred years of Arkhidian terraformation and testing. In fact, Ikeph's terraformation made it one of the earliest planets to develop a breathable atmosphere. Ikeph would go on to be used to produce a breathable atmosphere for multiple Empire-owned celestial bodies. However, the primary export of the planet is not its breathable gas, but instead the great deal of food that is produced on its surface.
       <br><br>
-      Ikeph's dense biosphere includes both wildlife and plant life, all of which is contributed to by the humidity of the planet. When it is not incredibly hot and sunny, the planet has persistently aggressive storms.`,
+      Ikeph's dense biosphere includes both wildlife and plant life, all of which is sustained by the humidity of the planet. When it is not incredibly hot and sunny, the planet has persistently aggressive storms.`,
     sealWhy:
-      `The seal of <b>Erudition</b> is represented by Ikeph.  Wisdom and knowledge of the Empress's laws and her faith are what have allowed the planet to thrive and support the Empire's ration stores. In fact, the terraformation of the planet began with the construction of the first Scarlet Church.`,
+      `The seal of <b>Erudition</b> is represented by Ikeph. Wisdom and knowledge of the Empress's laws and her faith are what have allowed the planet to thrive and support the Empire's ration stores. In fact, the terraformation of the planet began with the construction of the first Scarlet Church.`,
   },
 
   /* ----- PLANET — TERRA ----- */
   terra: {
     title: "TERRA",
     sealId: "resolution",
-    facts: `Terra is the third planet from the sun in The Nine. The origin of human life in the system; it was made uninhabitable after the Profane Fall, forcing humans to escape their homeland in an event called the Terra Exodus. Now, the planet is considered hallowed land by all, to be left untouched. Past mistakes shall remain in the past. 
+    facts: `Terra is the third planet from the sun in The Nine. It is the origin of human life in the system. It was made uninhabitable after the Profane Fall, forcing humans to escape their homeland in an event called the Terra Exodus. Now, the planet is considered hallowed land by all, to be left untouched. Past mistakes shall remain in the past.
     <br><br>
-    From space, the planet appears primarily composed of rocky desert, as much of Terra’s supposed greenery has died and its water has been dried out or taken. The planet’s clouds are still visible, not least of which is a sizable, indefinite storm. This storm has been likened to <b>Teavicta</b>’s endless red storm.`,
+    From space, the planet appears primarily composed of rocky desert, as much of Terra's supposed greenery has died and its water has been dried out or taken. The planet's clouds are still visible, not least of which is a sizable, indefinite storm. This storm has been likened to <b>Teavicta</b>'s endless red storm.`,
     sealWhy:
-      "The seal of <b>Resolution</b> is represented by Terra. The planet serves as an example of human endurance to withstand punishment to one's faith, body, and mind, and yet the perseverance of those faithful to the Red Empress. As the origin point of humanity, Terra and its Exodus is often sited as the source of the Empire phrase of unity: kullu dima'ina ahmar",
+      `The seal of <b>Resolution</b> is represented by Terra. The planet serves as an example of human endurance under punishment to one's faith, body, and mind, and of the perseverance of those faithful to the Red Empress. As the origin point of humanity, Terra and its Exodus are often cited as the source of the Empire phrase of unity: kullu dima'ina ahmar.`,
   },
 
   /* ----- PLANET — DESHRET ----- */
@@ -164,9 +165,9 @@ export const PLANET_DOSSIERS = {
     title: "DESHRET",
     sealId: "communion",
     facts:
-      `The fourth planet from the sun and the capital planet of the [[Arkhidian Empire]]. It is credited as one of the earliest colonized planets in The Nine and is one of the few fully terraformed planets that can support human life without O.A. suits. The Arkhidian control over the planet has been unchallenged since the Terra Exodus.
+      `Deshret is the fourth planet from the sun and the capital planet of the Arkhidian Empire. It is credited as one of the earliest colonized planets in The Nine and is one of the few fully terraformed planets that can support human life without O.A. suits. Arkhidian control over the planet has been unchallenged since the Terra Exodus.
       <br><br>
-      Deshret’s surface is primarily comprised of beautiful red sands speckled with rocky terrain and large dunes. The planet's surface temperature rises to high heat during the day and is conversely cold at night, with there being no formal "seasons" but instead brief waxing and waning periods of shifting temperature and weather. The planet’s heat means weather events such as snow and rain are exceedingly rare, but not impossible. The lack of humidity on the planet has not impeded there being a great deal of plant and animal life.  Life thrives under the watchful eyes of the Beacons of the great Arkhidian cities, almost all of which rest near the Tri-Oceans: Al-Euphra, Al-Tairah, and Al-Dagra.`,
+      Deshret's surface is primarily composed of beautiful red sands speckled with rocky terrain and large dunes. The planet's surface temperature rises to high heat during the day and is cold at night, with no formal seasons, but instead brief waxing and waning periods of shifting temperature and weather. The planet's heat means weather events such as snow and rain are exceedingly rare, but not impossible. The lack of humidity on the planet has not prevented a great deal of plant and animal life. Life thrives under the watchful eyes of the Beacons of the great Arkhidian cities, almost all of which rest near the Tri-Oceans: Al-Euphra, Al-Tairah, and Al-Dagra.`,
     sealWhy:
       "The seal of <b>Communion</b> is represented by Deshret. The crown of the Arkhidian Empire, of course, links to oneness with the Empress, her empire, and her people. Those born on the Red Sand, closer to The Empress's Embrace, feel all the closer to her and her people. Hence the Arkhidian phrase: All our Blood is Red.",
   },
