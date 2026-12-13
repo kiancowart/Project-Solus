@@ -61,6 +61,8 @@ const SIDES_OUT_MS = 2000;
 const EMPTY_TRI_HOLD_MS = 2400;
 /** Banquet image scan-in. */
 const BANQUET_SCAN_MS = 1500;
+/** Silence on the filled triangle after the post-fill glitch. */
+const TRI_SOLO_HOLD_MS = 9000;
 /** Reset / purge scan. */
 const RESET_SCAN_MS = 900;
 
@@ -226,12 +228,84 @@ export function initImperialClearance() {
         continue;
       }
 
-      chip.draggable = true;
-      chip.addEventListener("dragstart", (e) => {
-        e.dataTransfer.setData("text/plain", s.fragment);
-        e.dataTransfer.effectAllowed = "copy";
+      chip.draggable = false;
+      chip.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let dragging = false;
+        let ghost = null;
+        const page = document.documentElement;
+        const placeGhost = (clientX, clientY) => {
+          if (!ghost) {
+            ghost = document.createElement("div");
+            ghost.className = `${chip.className} imperial-frag--ghost`;
+            ghost.classList.remove("is-dragging");
+            ghost.setAttribute("aria-hidden", "true");
+            document.body.appendChild(ghost);
+          }
+          ghost.textContent = chip.textContent;
+          const w = ghost.offsetWidth;
+          const h = ghost.offsetHeight;
+          ghost.style.transform = `translate(${clientX - w / 2}px, ${clientY - h / 2}px)`;
+        };
+        const clearGhost = () => {
+          ghost?.remove();
+          ghost = null;
+        };
+        const move = (ev) => {
+          if (!dragging) {
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
+            dragging = true;
+            chip.classList.add("is-dragging");
+            page.classList.add("is-lattice-drag");
+          }
+          placeGhost(ev.clientX, ev.clientY);
+          const under = document.elementFromPoint(ev.clientX, ev.clientY);
+          const canDrop = Boolean(
+            under?.closest?.(".imperial-well__frag") ||
+              under?.closest?.(".imperial-well")
+          );
+          page.classList.toggle("is-lattice-drop", canDrop);
+        };
+        const finish = (ev, dropped) => {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+          window.removeEventListener("pointercancel", cancel);
+          page.classList.remove("is-lattice-drag", "is-lattice-drop");
+          clearGhost();
+          if (!dragging) return;
+          chip.classList.remove("is-dragging");
+          chip.dataset.suppressClick = "1";
+          if (!dropped) return;
+          const under = document.elementFromPoint(ev.clientX, ev.clientY);
+          const input =
+            under?.closest?.(".imperial-well__frag") ||
+            under?.closest?.(".imperial-well")?.querySelector(".imperial-well__frag");
+          if (!input) return;
+          if (!fragmentUsable(s.fragment)) {
+            audio.play("deny");
+            return;
+          }
+          input.value = s.fragment;
+          const slotNum = Number(input.closest(".imperial-well")?.dataset.slot);
+          if (slotState[slotNum]) slotState[slotNum].fragment = s.fragment;
+          persistDraft();
+          audio.play("click");
+        };
+        const up = (ev) => finish(ev, true);
+        const cancel = (ev) => finish(ev, false);
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+        window.addEventListener("pointercancel", cancel);
       });
-      chip.addEventListener("click", () => {
+      chip.addEventListener("click", (e) => {
+        if (chip.dataset.suppressClick) {
+          delete chip.dataset.suppressClick;
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         audio.play("click");
         for (const n of wellNumbers()) {
           const st = slotState[n];
@@ -435,11 +509,30 @@ export function initImperialClearance() {
       root.classList.remove("is-mid-glitch");
 
       await playGlitchMidFill();
-      await sleep(900);
 
-      // 3) Banquet scan — wait for scan beat and full image decode
+      /* Brief whole-screen hitch — same glitch burst as the pad laugh, much shorter.
+         The hitch clears everything but the filled triangle and the CRT, and cuts the beds. */
+      document.body.classList.remove("is-imperial-shake");
+      void document.body.offsetWidth;
+      document.body.classList.add("is-imperial-shake");
+      audio.playGlitchBurst({ count: 6, gapMs: 70 });
+      await sleep(320);
+      document.body.classList.remove("is-imperial-shake");
+      document.body.classList.add("is-tri-solo");
+      audio.stopRevealScan();
+      audio.stopImperialSting();
+      audio.stopAmbience();
+      audio.pauseSoundtrack();
+
+      await sleep(TRI_SOLO_HOLD_MS);
+
+      document.body.classList.remove("is-tri-solo");
+
+      // 3) Banquet scan — picture, then music and ambience, on their existing entrances
       void playRevealScan(BANQUET_SCAN_MS, 4.0);
       root.classList.add("is-banquet-in");
+      void audio.startAmbience();
+      void audio.playPostImperialMusic();
       await Promise.all([sleep(BANQUET_SCAN_MS + 80), banquetReady]);
 
       root.classList.add("is-seal-bound");
@@ -450,12 +543,15 @@ export function initImperialClearance() {
       root.classList.add("is-reset-ready");
 
       completeImperialBind({ playStinger: false });
-      // Ascendancy starts once the banquet image is ready and the sequence ends
-      await audio.playPostImperialMusic();
       window.dispatchEvent(
         new CustomEvent("lattice:clearance", { detail: { imperial: true } })
       );
     } finally {
+      document.body.classList.remove("is-imperial-shake", "is-tri-solo");
+      if (!hasImperialClearance()) {
+        void audio.startAmbience();
+        audio.resumeSoundtrack();
+      }
       endBindLock();
     }
   };

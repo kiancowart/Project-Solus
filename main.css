@@ -24,7 +24,7 @@
   --on-phosphor: #000000;
   --font-display: "IBM Plex Mono", "Consolas", monospace;
   --font-mono: "IBM Plex Mono", "Consolas", monospace;
-  --scan-opacity: 0.31;
+  --scan-opacity: 0.38;
   /* Square viewport — no CRT tube curve */
   --crt-radius-x: 0%;
   --crt-radius-y: 0%;
@@ -105,6 +105,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
+  --lattice-cursor: default;
 }
 
 body {
@@ -130,15 +131,47 @@ input {
 }
 
 button {
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   border: none;
   background: none;
   text-align: left;
 }
 
 button:disabled {
-  cursor: not-allowed;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
   opacity: 0.45;
+}
+
+input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea {
+  --lattice-cursor: text;
+}
+
+html.has-lattice-cursor,
+html.has-lattice-cursor * {
+  cursor: none !important;
+}
+
+.lattice-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 999;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lattice-cursor[hidden] {
+  display: none !important;
+}
+
+.lattice-cursor img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -790,7 +823,7 @@ button:disabled {
 
 .gate__key:disabled {
   opacity: 0.35;
-  cursor: not-allowed;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
 }
 
 .gate__key--action {
@@ -798,6 +831,26 @@ button:disabled {
   letter-spacing: 0;
   font-weight: 600;
   line-height: 1;
+}
+
+.gate__check {
+  display: block;
+  width: 0.535em;
+  height: 0.41em;
+  margin: 0 auto;
+}
+
+.gate__x {
+  display: block;
+  width: 0.41em;
+  height: 0.41em;
+  margin: 0 auto;
+}
+
+.gate__x line {
+  stroke: currentColor;
+  stroke-width: 14;
+  stroke-linecap: square;
 }
 
 /* HAHA seal — number pad glitches then sticks off-kilter (still usable) */
@@ -938,7 +991,7 @@ button:disabled {
   text-align: center;
   text-decoration: none;
   text-shadow: var(--glow-soft);
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   transition:
     color 0.12s ease,
     background 0.12s ease,
@@ -1077,7 +1130,7 @@ button:disabled {
   color: var(--phosphor-dim);
   text-shadow: var(--glow-soft);
   opacity: 0.7;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .gate__face-caption:hover,
@@ -1106,7 +1159,7 @@ button:disabled {
   text-align: center;
   text-shadow: none;
   background: transparent;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -1151,7 +1204,7 @@ button:disabled {
   padding: 0;
   border: 1px solid rgba(255, 47, 24, 0.35);
   background: #000;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   opacity: 0.28;
   transition:
     opacity 0.2s ease,
@@ -1992,7 +2045,7 @@ button:disabled {
   padding: 0;
   border: none;
   background: transparent;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   filter: drop-shadow(0 0 8px rgba(255, 47, 24, 0.55));
   animation: sigil-pulse 3.8s ease-in-out infinite;
 }
@@ -2198,13 +2251,18 @@ body.has-imperial-clearance .lattice-route--nav {
   isolation: isolate;
 }
 
+.nav-item.is-locked,
+body.is-nav-locked .nav-item:not(.is-active) {
+  --lattice-cursor: not-allowed;
+}
+
 .nav-item.is-locked {
   opacity: 0.42;
   color: var(--text-muted);
 }
 
 body.is-nav-locked .nav-rail {
-  cursor: not-allowed;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
 }
 
 body.is-nav-locked .nav-item:not(.is-active) {
@@ -2454,7 +2512,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
 
 .chart-svg__hit {
   fill: transparent;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   pointer-events: all;
 }
 
@@ -2508,7 +2566,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   user-select: none;
 }
 
@@ -3146,7 +3204,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.58rem;
   letter-spacing: 0.08em;
   text-align: left;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .adb-hit:hover,
@@ -3216,7 +3274,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   background-size: 1px 100%, 100% 100%;
   background-position: center, 0 0;
   background-repeat: no-repeat;
-  cursor: col-resize;
+  cursor: col-resize; --lattice-cursor: col-resize;
   align-self: stretch;
 }
 
@@ -3229,7 +3287,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
 }
 
 .flog.is-resizing {
-  cursor: col-resize;
+  cursor: col-resize; --lattice-cursor: col-resize;
   user-select: none;
 }
 
@@ -3497,7 +3555,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.55rem 0.6rem;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   color: var(--phosphor-dim);
   user-select: none;
 }
@@ -3580,7 +3638,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   border-left: 2px solid transparent;
   background: transparent;
   text-align: left;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   color: inherit;
   font: inherit;
 }
@@ -3655,19 +3713,10 @@ body.is-nav-locked .nav-item:not(.is-active) {
 }
 
 .flog__idle {
-  margin: 0 0 0.85rem;
+  margin: 0;
   font-size: 0.58rem;
   letter-spacing: 0.18em;
   color: var(--phosphor-dim);
-}
-
-.flog__idle-hint {
-  margin: 0;
-  font-size: 0.52rem;
-  line-height: 1.65;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  text-shadow: none;
 }
 
 .flog-key {
@@ -3748,7 +3797,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.55rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .flog-key__submit:hover,
@@ -3814,13 +3863,13 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font: inherit;
   font-size: 0.62rem;
   line-height: 1;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   display: grid;
   place-items: center;
 }
 
 .flog-reader__audio-toggle:disabled {
-  cursor: not-allowed;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
 }
 
 .flog-reader__audio-toggle:not(:disabled):hover,
@@ -3918,7 +3967,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font: inherit;
   font-size: 1rem;
   line-height: 1;
-  cursor: default;
+  cursor: default; --lattice-cursor: default;
   opacity: 0.35;
   filter: grayscale(0.4);
 }
@@ -3928,7 +3977,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   border-color: var(--phosphor);
   opacity: 1;
   filter: none;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   text-shadow: var(--glow-soft);
   box-shadow: 0 0 6px rgba(255, 47, 24, 0.25);
 }
@@ -4017,7 +4066,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.72rem;
   letter-spacing: 0.22em;
   padding: 0.35rem 0.85rem;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   text-shadow: var(--glow-soft);
 }
 
@@ -4029,7 +4078,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
 
 .flog-frag-chip.is-claimed,
 .flog-frag-chip:disabled {
-  cursor: default;
+  cursor: default; --lattice-cursor: default;
   opacity: 0.7;
   border-color: var(--phosphor-dim);
   color: var(--phosphor-dim);
@@ -4071,7 +4120,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
     flex: 0 0 0.45rem;
     width: auto;
     margin: 0.15rem 0;
-    cursor: row-resize;
+    cursor: row-resize; --lattice-cursor: row-resize;
     background:
       linear-gradient(to right, transparent 0, transparent 35%, var(--phosphor-dim) 35%, var(--phosphor-dim) 65%, transparent 65%),
       rgba(255, 47, 24, 0.08);
@@ -4245,7 +4294,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-weight: 700;
   letter-spacing: 0.16em;
   text-align: center;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .hull-tab:hover,
@@ -4360,7 +4409,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   border: 1px solid rgba(255, 47, 24, 0.55);
   background: rgba(0, 0, 0, 0.85);
   color: var(--phosphor-dim);
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
 }
 
@@ -4379,21 +4428,19 @@ body.is-nav-locked .nav-item:not(.is-active) {
     0 0 6px rgba(255, 47, 24, 0.35);
 }
 
-.hull-plan__eye.is-dead,
-.hull-plan__eye:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+.hull-plan__eye.is-dead {
+  opacity: 0.42;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
   color: var(--text-muted);
   border-color: var(--line);
   box-shadow: none;
 }
 
 .hull-plan__eye.is-dead:hover,
-.hull-plan__eye:disabled:hover,
-.hull-plan__eye.is-dead:focus-visible,
-.hull-plan__eye:disabled:focus-visible {
-  color: var(--text-muted);
-  border-color: var(--line);
+.hull-plan__eye.is-dead:focus-visible {
+  opacity: 0.7;
+  color: var(--phosphor-dim);
+  border-color: var(--phosphor-dim);
   outline: none;
 }
 
@@ -4417,7 +4464,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
 
 .hull-mon--optics .hull-plan:not(.is-labels-off) .hull-plan__mark {
   pointer-events: auto;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .hull-mon--optics .hull-plan:not(.is-labels-off) .hull-plan__mark:hover i,
@@ -4733,7 +4780,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font: inherit;
   font-size: 0.58rem;
   letter-spacing: 0.12em;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .hull-part-back:hover,
@@ -4835,7 +4882,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   padding: 0.75rem;
   background: #000;
   text-align: left;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   font: inherit;
   color: inherit;
   width: 100%;
@@ -5128,6 +5175,60 @@ body.is-nav-locked .nav-item:not(.is-active) {
 
 .imperial-gate.is-mid-filling .imperial-tri__glyph--fill {
   animation: imperial-fill-flicker 0.11s steps(2, end) infinite;
+}
+
+/* After the mid triangle fills: a short pass of the pad-laugh glitch. */
+@keyframes imperial-screen-shake {
+  0% {
+    transform: none;
+    filter: none;
+    clip-path: inset(0 0 0 0);
+  }
+  18% {
+    transform: translate(3px, -2px) skewX(-3deg);
+    filter: contrast(1.7) saturate(1.8);
+  }
+  36% {
+    transform: translate(-5px, 2px) skewX(5deg);
+    filter: brightness(1.6) contrast(1.9);
+    clip-path: inset(6% 0 10% 0);
+  }
+  54% {
+    transform: translate(4px, -1px) skewX(-2deg);
+    filter: contrast(1.6);
+    clip-path: inset(0 8% 0 4%);
+  }
+  72% {
+    transform: translate(-2px, 2px) skewX(2deg);
+    filter: brightness(1.15) contrast(1.3);
+  }
+  100% {
+    transform: none;
+    filter: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+body.is-imperial-shake {
+  animation: imperial-screen-shake 0.32s steps(5, end) both;
+}
+
+/* Glitch leaves only the filled mid triangle. Layout stays so it does not jump. */
+body.is-tri-solo {
+  background: #000;
+}
+
+body.is-tri-solo .lattice-cursor,
+body.is-tri-solo .terminal-header,
+body.is-tri-solo .nav-rail,
+body.is-tri-solo .channel-banner,
+body.is-tri-solo .imperial-tri--side,
+body.is-tri-solo .imperial-gate__footer {
+  visibility: hidden !important;
+}
+
+body.is-tri-solo .channel-frame {
+  border-color: transparent;
 }
 
 .imperial-gate:is(
@@ -5568,7 +5669,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   padding: 0.22rem 0.35rem;
   text-shadow: 0 0 2px rgba(255, 47, 24, 0.28);
   text-align: left;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5638,8 +5739,23 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   padding: 0.25rem 0.4rem;
-  cursor: grab;
+  cursor: grab; --lattice-cursor: grab;
   text-shadow: 0 0 3px rgba(221, 182, 46, 0.28);
+}
+
+.imperial-frag.is-dragging {
+  cursor: grabbing; --lattice-cursor: grabbing;
+  opacity: 0.35;
+}
+
+.imperial-frag--ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 998;
+  margin: 0;
+  pointer-events: none;
+  opacity: 1;
 }
 
 .imperial-frag.is-scrambled {
@@ -5649,7 +5765,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
 }
 
 .imperial-frag.is-locked {
-  cursor: not-allowed;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
   opacity: 0.72;
   user-select: none;
 }
@@ -5665,7 +5781,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font: inherit;
   font-size: 0.68rem;
   letter-spacing: 0.14em;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   text-shadow: var(--glow-soft);
   text-align: center;
 }
@@ -5934,7 +6050,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   padding: 0;
   border: none;
   background: transparent;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   border-radius: 0;
 }
 
@@ -6047,7 +6163,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   stroke: transparent;
   stroke-width: 20;
   pointer-events: stroke;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .chrono-align__ring--seconds {
@@ -6067,7 +6183,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   border: none;
   border-radius: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   display: grid;
   place-items: center;
 }
@@ -6227,7 +6343,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.62rem;
   letter-spacing: 0.14em;
   padding: 0.35rem 0.65rem;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .chart-lock__node {
@@ -6241,7 +6357,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.82rem;
   letter-spacing: 0.12em;
   padding: 0.7rem 0.25rem;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   text-align: center;
 }
 
@@ -6271,7 +6387,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   border: 1px solid var(--phosphor-dim);
   background: rgba(255, 47, 24, 0.04);
   color: transparent;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   border-radius: 0;
   transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
@@ -6370,7 +6486,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 0.45rem 0.35rem;
-  cursor: grab;
+  cursor: grab; --lattice-cursor: grab;
   touch-action: none;
 }
 
@@ -6382,7 +6498,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
 }
 
 .chart-lock__orbit-chip.is-dragging {
-  cursor: grabbing;
+  cursor: grabbing; --lattice-cursor: grabbing;
   opacity: 0.28;
   pointer-events: none;
   border-color: var(--phosphor-dim);
@@ -6392,10 +6508,10 @@ body.is-nav-locked .nav-item:not(.is-active) {
 }
 
 .chart-lock__orbit-ghost {
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
-  z-index: 5;
+  z-index: 998;
   pointer-events: none;
   min-width: 4.5rem;
   border: 1px solid var(--phosphor-bright, var(--phosphor));
@@ -6444,7 +6560,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   letter-spacing: 0.12em;
   padding: 0.55rem 0.65rem;
   user-select: text;
-  cursor: text;
+  cursor: text; --lattice-cursor: text;
 }
 
 .chart-lock--morse {
@@ -6474,7 +6590,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   color: var(--phosphor);
   font: inherit;
   letter-spacing: 0.1em;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   display: grid;
   place-items: center;
   min-height: 2.15rem;
@@ -6509,7 +6625,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
 
 .chart-lock--morse.is-morse-locked .chart-lock__morse-key,
 .chart-lock--morse.is-morse-locked .chart-lock__morse-action {
-  cursor: not-allowed;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
 }
 
 .chart-lock--morse.is-morse-locked .chart-lock__morse-key:hover,
@@ -6630,7 +6746,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   border: 1px solid var(--phosphor-dim);
   background: transparent;
   color: var(--phosphor);
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   font-size: 0.7rem;
   line-height: 1;
   padding: 0.15rem 0.35rem;
@@ -6673,7 +6789,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   letter-spacing: 0.14em;
   padding: 0.05rem 0.35rem;
   margin: 0 0.1rem;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   text-shadow: var(--glow-soft);
 }
 
@@ -6688,7 +6804,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
 }
 
 .flog-inline-frag.is-claimed {
-  cursor: default;
+  cursor: default; --lattice-cursor: default;
   border-color: transparent;
   background: transparent;
   color: var(--phosphor);
@@ -6770,16 +6886,6 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-weight: 700;
   color: var(--phosphor);
   text-shadow: none;
-}
-
-.flog__idle-hint {
-  margin: 0.75rem 0 0;
-  white-space: pre-wrap;
-  font: inherit;
-  font-size: 0.55rem;
-  line-height: 1.55;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
 }
 
 .flog-reader__body {
@@ -6892,7 +6998,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   padding: 0.4rem 0.55rem;
   min-height: 2.1rem;
   flex-shrink: 0;
-  cursor: text;
+  cursor: text; --lattice-cursor: text;
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease,
@@ -7297,7 +7403,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-shadow: var(--glow-soft);
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   text-align: center;
 }
 
@@ -7321,7 +7427,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-shadow: none;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   text-align: center;
 }
 
@@ -7658,7 +7764,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font: inherit;
   font-size: 0.7rem;
   letter-spacing: 0.1em;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7691,7 +7797,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   color: inherit;
   background: #000;
   border: 1px solid var(--line);
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .crt-select__menu {
@@ -7728,7 +7834,7 @@ body.is-nav-locked .nav-item:not(.is-active) {
   letter-spacing: inherit;
   color: var(--phosphor-dim);
   background: #000;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   border-bottom: 1px solid rgba(255, 47, 24, 0.18);
 }
 
@@ -7771,7 +7877,7 @@ select {
   height: 1.35rem;
   border: 1px solid var(--phosphor-dim);
   background: #000;
-  cursor: ew-resize;
+  cursor: ew-resize; --lattice-cursor: ew-resize;
   touch-action: none;
   user-select: none;
 }
@@ -7792,7 +7898,7 @@ select {
 
 .fill-bar.is-disabled {
   opacity: 0.4;
-  cursor: not-allowed;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
   pointer-events: none;
 }
 
@@ -8227,7 +8333,7 @@ body.page-intercept {
   border: none;
   background: transparent;
   color: var(--phosphor-dim);
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   touch-action: none;
   user-select: none;
   display: grid;
@@ -8266,7 +8372,7 @@ body.page-intercept {
 
 .radio__spin:disabled {
   opacity: 0.2;
-  cursor: default;
+  cursor: default; --lattice-cursor: default;
   pointer-events: none;
 }
 
@@ -8448,7 +8554,7 @@ body.page-intercept {
   border: 1px solid var(--line);
   background: #000;
   color: var(--phosphor);
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
   display: grid;
   place-items: center;
   transition:
@@ -8467,7 +8573,7 @@ body.page-intercept {
 
 .intercept-audio__play:disabled {
   opacity: 0.4;
-  cursor: not-allowed;
+  cursor: not-allowed; --lattice-cursor: not-allowed;
   box-shadow: none;
 }
 
@@ -8567,13 +8673,13 @@ body.page-intercept {
   justify-content: flex-end;
   align-items: stretch;
   touch-action: none;
-  cursor: default;
+  cursor: default; --lattice-cursor: default;
   pointer-events: none;
 }
 
 .intercept__audio-scrub.is-live {
   pointer-events: auto;
-  cursor: pointer;
+  cursor: pointer; --lattice-cursor: pointer;
 }
 
 .intercept__audio-tip {

@@ -283,9 +283,7 @@ export function initHullPlan() {
 
     if (eye) {
       const dead = !prog.optics;
-      eye.disabled = dead;
       eye.classList.toggle("is-dead", dead);
-      eye.setAttribute("aria-disabled", dead ? "true" : "false");
       if (dead) {
         eye.classList.remove("is-on");
         plan?.classList.add("is-labels-off");
@@ -341,13 +339,9 @@ export function initHullPlan() {
       const spec = BAY_UNLOCKS[id];
       if (!spec) return;
       const prog = getHullProgress();
-      if (prog[spec.hullFlag]) {
-        audio.play("click");
-        return;
-      }
+      if (prog[spec.hullFlag]) return;
       setHullProgress({ [spec.hullFlag]: true });
       setChannelUnlock(spec.unlock, true);
-      audio.play("unlock");
       applyHullUI();
       applyClearanceUI();
     });
@@ -355,7 +349,10 @@ export function initHullPlan() {
 
   if (eye && plan) {
     eye.addEventListener("click", () => {
-      if (!getHullProgress().optics) return;
+      if (!getHullProgress().optics) {
+        audio.play("deny");
+        return;
+      }
       eye.dataset.userToggled = "1";
       const on = eye.classList.toggle("is-on");
       plan.classList.toggle("is-labels-off", !on);

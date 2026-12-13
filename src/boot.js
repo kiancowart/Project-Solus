@@ -16,7 +16,7 @@
  * EASTER EGGS ON THE PAD (handled in runClearanceGate → submit)
  *   ACCESS_CODE (512)  — success → boot log
  *   111                — dev full Imperial + STATUS unlocks
- *   222                — wipe all progress and reload
+ *   222                — wipe all progress and return to the number pad
  *   666                — no-mask stare (dead silence until caption click)
  *   420 / GATE_NICE_TRY_CODES — custom DENIED lines
  *
@@ -387,7 +387,7 @@ export function runClearanceGate(skippedRef) {
       if (egg?.type === "coldReset") {
         locked = true;
         wipeLatticeProgress();
-        window.location.reload();
+        window.location.href = "./?hub=1";
         return;
       }
       if (egg?.type === "devFullAccess") {

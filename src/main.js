@@ -36,6 +36,7 @@ import { initNav, initSystems } from "./nav.js";
 import { initImagoReturn, openHubSkippingPad, runBoot } from "./boot.js";
 import { initIntercept } from "./intercept.js";
 import { showLatticeScreen } from "./screens.js";
+import { initLatticeCursor } from "./cursor.js";
 import { initWhisper } from "./whisper.js";
 import { initCartography } from "./cartography.js";
 import { initCompass } from "./compass.js";
@@ -65,6 +66,8 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error(`[lattice] ${label} init failed`, err);
     }
   };
+
+  safe("cursor", initLatticeCursor);
 
   /* Shared CRT rails (terminal / chart / archives / …) — before channel inits */
   safe("crt-rails", () => initCrtScrollRails());

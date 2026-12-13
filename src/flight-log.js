@@ -54,7 +54,6 @@ export function initFlightLog() {
 
   const entries = FLIGHT_LOG.entries ?? [];
   const idle = FLIGHT_LOG.idle ?? "SELECT LOG ENTRY";
-  const idleHint = FLIGHT_LOG.idleHint ?? "";
 
   let selectedBtn = null;
   let activeEntry = null;
@@ -391,7 +390,6 @@ export function initFlightLog() {
     reader.innerHTML = `
       <div class="flog__idle-block">
         <p class="flog__idle">${escapeHtml(idle)}</p>
-        <p class="flog__idle-hint">${escapeHtml(idleHint).replace(/\n/g, "<br />")}</p>
       </div>`;
   };
 

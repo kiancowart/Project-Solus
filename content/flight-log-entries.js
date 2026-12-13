@@ -40,9 +40,6 @@ const FRAG_BY_PLANET = Object.fromEntries(
 export const FLIGHT_LOG_UI = {
   /** Index placeholder when nothing is selected */
   idle: "SELECT LOG ENTRY",
-  /** Hint under the idle line */
-  idleHint:
-    "All entries are open. Search filters the index.\nNine carry seal fragments — bold boxed words.\nThose nine keep location scrambled until that world's Chart puzzle is solved.\nClick a fragment to load the Imperial tray.",
 };
 
 /* ---------------------------------------------------------------------------
@@ -263,7 +260,6 @@ export function buildFlatFlightLog() {
   }
   return {
     idle: FLIGHT_LOG_UI.idle,
-    idleHint: FLIGHT_LOG_UI.idleHint,
     entries,
   };
 }

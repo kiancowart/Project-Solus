@@ -690,6 +690,17 @@ export class TerminalAudio {
     this._typewriterSources.clear();
   }
 
+  /** Halt the Imperial clearance sting so a later beat can be silent. */
+  stopImperialSting() {
+    if (!this._imperialSource) return;
+    try {
+      this._imperialSource.stop();
+    } catch {
+      /* already ended */
+    }
+    this._imperialSource = null;
+  }
+
   /** Halt a stretched reveal-scan bed mid-play. */
   stopRevealScan() {
     if (!this._revealScanSource) return;
@@ -959,7 +970,8 @@ export class TerminalAudio {
 
   #playImperialClearance() {
     if (this.imperialClearanceBuffer) {
-      this.#playBuffer(this.imperialClearanceBuffer, 1.0);
+      this.stopImperialSting();
+      this._imperialSource = this.#playBuffer(this.imperialClearanceBuffer, 1.0);
       return;
     }
     if (!this.ctx) return;

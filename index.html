@@ -10,14 +10,14 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="main.css?v=20261212gate" />
+    <link rel="stylesheet" href="main.css?v=20261212x2" />
     <script src="src/handheld.js?v=20261212text"></script>
   </head>
   <body class="page-intercept">
     <section class="handheld-block" aria-labelledby="handheld-title">
       <p class="handheld-block__kicker"><span class="handheld-block__mark" aria-hidden="true">▽</span>LATTICE.OS // UPLINK REFUSED</p>
-      <h1 class="handheld-block__title" id="handheld-title">HANDHELD DEVICE INCOMPATIBLE</h1>
-      <p>This link does not open on upproved handhelds. If you are an approved officer, attempt to reopen the link on a terminal.</p>
+      <h1 class="handheld-block__title" id="handheld-title">HANDHELD INCOMPATIBLE</h1>
+      <p>This link does not open on this device.<br>Attempt to reopen the link on a terminal.</p>
     </section>
 
     <!-- =====================================================================
@@ -309,9 +309,9 @@
             <button type="button" class="gate__key" data-key="7">7</button>
             <button type="button" class="gate__key" data-key="8">8</button>
             <button type="button" class="gate__key" data-key="9">9</button>
-            <button type="button" class="gate__key gate__key--action" data-key="clear" aria-label="Clear">×</button>
+            <button type="button" class="gate__key gate__key--action" data-key="clear" aria-label="Clear"><svg class="gate__x" viewBox="38 45 74 74" aria-hidden="true" focusable="false"><line x1="46" y1="53" x2="105" y2="112" /><line x1="106" y1="50" x2="44" y2="112" /></svg></button>
             <button type="button" class="gate__key" data-key="0">0</button>
-            <button type="button" class="gate__key gate__key--action" data-key="enter" aria-label="Commit">✓</button>
+            <button type="button" class="gate__key gate__key--action" data-key="enter" aria-label="Commit"><svg class="gate__check" viewBox="28 32 112 86" aria-hidden="true" focusable="false"><polyline points="38,69.5 71.5,103 127.5,47" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="square" stroke-linejoin="miter" /></svg></button>
           </div>
           <nav class="lattice-routes lattice-routes--gate" id="gate-routes" aria-label="Site routes">
             <button type="button" class="lattice-route" data-route="tuner" aria-label="Return to tuner">
@@ -611,8 +611,6 @@
                           class="hull-plan__eye is-dead"
                           id="hull-plan-eye"
                           aria-pressed="false"
-                          aria-disabled="true"
-                          disabled
                           aria-controls="hull-plan-overlays"
                           aria-label="Station labels offline"
                           title="Optics bus dark"
@@ -867,12 +865,12 @@
                         <li>BAY LATCHES · AWAITING OPERATOR</li>
                       </ul>
                       <div class="hull-inner__bays">
-                        <button type="button" class="hull-bay" data-bay="stellar" data-sfx="select">
+                        <button type="button" class="hull-bay" data-bay="stellar" data-sfx="unlock">
                           <p class="hull-bay__label">SYSTEM MAP RESTORATION</p>
                           <p class="hull-bay__code">ORBIT INDEX · CHART PARTITION</p>
                           <p class="hull-bay__hint">MANUAL SYSTEM MAP CORRUPTION PURGE</p>
                         </button>
-                        <button type="button" class="hull-bay" data-bay="personal" data-sfx="select">
+                        <button type="button" class="hull-bay" data-bay="personal" data-sfx="unlock">
                           <p class="hull-bay__label">FLIGHT LOG RESTORATION</p>
                           <p class="hull-bay__code">JOURNAL INDEX · RECORD PARTITION</p>
                           <p class="hull-bay__hint">MANUAL FLIGHT LOG CORRUPTION PURGE</p>
@@ -1267,9 +1265,9 @@
                     aria-label="Scanline Intensity"
                     aria-valuemin="0"
                     aria-valuemax="100"
-                    aria-valuenow="75"
+                    aria-valuenow="100"
                   >
-                    <div class="fill-bar__fill" style="width: 75%"></div>
+                    <div class="fill-bar__fill" style="width: 100%"></div>
                   </div>
                 </div>
               </form>

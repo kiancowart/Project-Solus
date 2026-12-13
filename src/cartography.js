@@ -436,19 +436,16 @@ export function initCartography() {
       };
 
       const placeGhost = (id, clientX, clientY) => {
-        const lockEl = readout.querySelector("#chart-lock");
-        if (!lockEl) return;
         if (!ghostEl) {
           ghostEl = document.createElement("div");
           ghostEl.className = "chart-lock__orbit-ghost";
           ghostEl.setAttribute("aria-hidden", "true");
-          lockEl.appendChild(ghostEl);
+          document.body.appendChild(ghostEl);
         }
         ghostEl.textContent = (nameById[id] ?? id).toUpperCase();
-        const rect = lockEl.getBoundingClientRect();
         const w = ghostEl.offsetWidth || 72;
         const h = ghostEl.offsetHeight || 32;
-        ghostEl.style.transform = `translate(${clientX - rect.left - w / 2}px, ${clientY - rect.top - h / 2}px)`;
+        ghostEl.style.transform = `translate(${clientX - w / 2}px, ${clientY - h / 2}px)`;
       };
 
       const paint = () => {
@@ -481,6 +478,7 @@ export function initCartography() {
                 dragId = id;
                 dragFrom = zone;
                 chip.classList.add("is-dragging");
+                document.documentElement.classList.add("is-lattice-drag");
                 chip.setPointerCapture(e.pointerId);
                 placeGhost(id, e.clientX, e.clientY);
                 audio.play("click");
@@ -488,11 +486,19 @@ export function initCartography() {
               chip.addEventListener("pointermove", (e) => {
                 if (dragId !== id) return;
                 placeGhost(id, e.clientX, e.clientY);
+                const under = document.elementFromPoint(e.clientX, e.clientY);
+                const canDrop = Boolean(
+                  under?.closest?.(".chart-lock__orbit-slot") ||
+                    under?.closest?.("#orbit-bar") ||
+                    under?.closest?.("#orbit-tray")
+                );
+                document.documentElement.classList.toggle("is-lattice-drop", canDrop);
               });
               chip.addEventListener("pointerup", (e) => {
                 if (dragId !== id) return;
                 const under = document.elementFromPoint(e.clientX, e.clientY);
                 chip.classList.remove("is-dragging");
+                document.documentElement.classList.remove("is-lattice-drag", "is-lattice-drop");
                 clearGhost();
                 try {
                   chip.releasePointerCapture(e.pointerId);
@@ -558,6 +564,7 @@ export function initCartography() {
               });
               chip.addEventListener("pointercancel", () => {
                 chip.classList.remove("is-dragging");
+                document.documentElement.classList.remove("is-lattice-drag", "is-lattice-drop");
                 clearGhost();
                 dragId = null;
                 dragFrom = null;
