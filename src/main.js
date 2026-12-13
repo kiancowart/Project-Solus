@@ -7,8 +7,8 @@
  *   puzzle answers, boot copy, or audio file paths — those live in content/.
  *
  * PAGE MAP
- *   index.html      → this file (src/main.js)
- *   intercept.html  → src/intercept.js  (radio tuner, separate page)
+ *   index.html → this file. The intercept tuner is the first screen.
+ *   src/intercept.js runs on that same page.
  *
  * STARTUP ORDER (do not shuffle without a reason)
  *   1. Cold-start wipe if the URL has ?cold=1 or ?reset=1
@@ -33,7 +33,9 @@
 
 import { applyClearanceUI } from "./clearance.js";
 import { initNav, initSystems } from "./nav.js";
-import { initImagoReturn, runBoot } from "./boot.js";
+import { initImagoReturn, openHubSkippingPad, runBoot } from "./boot.js";
+import { initIntercept } from "./intercept.js";
+import { showLatticeScreen } from "./screens.js";
 import { initWhisper } from "./whisper.js";
 import { initCartography } from "./cartography.js";
 import { initCompass } from "./compass.js";
@@ -53,6 +55,8 @@ try {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  if (document.documentElement.classList.contains("is-handheld")) return;
+
   /* One failed init must not kill the rest of the hub. */
   const safe = (label, fn) => {
     try {
@@ -68,10 +72,27 @@ document.addEventListener("DOMContentLoaded", () => {
   /* Whisper before boot — clearance gate toggles the pad whisper chrome */
   safe("whisper", initWhisper);
 
-  /* Pad first — never blocked behind channel inits */
-  void runBoot().catch((err) => {
-    console.error("[lattice] boot failed", err);
+  /* Tuner is the opening screen. The pad starts only when they leave it. */
+  safe("intercept", initIntercept);
+
+  let bootStarted = false;
+  const startPad = () => {
+    showLatticeScreen("boot");
+    if (bootStarted) return;
+    bootStarted = true;
+    void runBoot().catch((err) => {
+      console.error("[lattice] boot failed", err);
+    });
+  };
+
+  document.addEventListener("lattice-open-pad", startPad);
+  document.addEventListener("lattice-open-hub", () => {
+    void openHubSkippingPad();
   });
+
+  const wantsHub = new URL(window.location.href).searchParams.get("hub") === "1";
+  if (wantsHub) startPad();
+  else showLatticeScreen("intercept");
 
   safe("nav", initNav);
   safe("systems", initSystems);

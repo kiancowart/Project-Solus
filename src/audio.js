@@ -13,7 +13,7 @@
  *   UI SFX    — decoded MP3s in UI_SFX below; missing files fall back to synth
  *
  * PLAY() TYPE NAMES (call audio.play("name"))
- *   click, glitchClick, tunerNudge, deny, codeSuccess / unlock, imperial,
+ *   click, glitchClick, deny, codeSuccess / unlock, imperial,
  *   imagoBoot, imagoReset, flogSearchHit, typewriter, keyInput,
  *   channelSwitch, journalSelect / dropdownToggle, revealScan,
  *   boot, milestone, reveal, select, open
@@ -26,10 +26,9 @@
  *   Which MP3 maps to which SFX     → UI_SFX below
  *   Per-SFX loudness                → gainScale numbers inside #play* methods
  *
- * CROSS-PAGE AMBIENCE
- *   sessionStorage lattice.ambienceLive — pad ↔ intercept keeps the hum going.
- *   Call markAmbienceLive() on the click that navigates; shouldResumeAmbience()
- *   on the destination page.
+ * AMBIENCE ACROSS RELOAD
+ *   sessionStorage lattice.ambienceLive. Imperial purge reloads the page;
+ *   markAmbienceLive() before that reload, shouldResumeAmbience() on boot.
  *
  * 666 STARE
  *   enterDeadSilence() / exitDeadSilence() — no ambience, music, or SFX.
@@ -49,7 +48,6 @@ const UI_SFX = {
   dropdownToggle: "assets/audio/ui-sfx/dropdown.mp3",
   revealScan: "assets/audio/ui-sfx/reveal-scan.mp3",
   uiBeep: "assets/audio/ui-sfx/ui-beep.mp3",
-  tunerNudge: "assets/audio/ui-sfx/tuner-nudge.mp3",
   uiDeny: "assets/audio/ui-sfx/ui-deny.mp3",
   codeSuccess: "assets/audio/ui-sfx/code-success.mp3",
   imperialClearance: "assets/audio/ui-sfx/imperial-clearance.mp3",
@@ -118,8 +116,6 @@ export class TerminalAudio {
     this.revealScanBuffer = null;
     /** @type {AudioBuffer | null} */
     this.uiBeepBuffer = null;
-    /** @type {AudioBuffer | null} */
-    this.tunerNudgeBuffer = null;
     /** @type {AudioBuffer | null} */
     this.uiDenyBuffer = null;
     /** @type {AudioBuffer | null} */
@@ -611,11 +607,6 @@ export class TerminalAudio {
         this.uiBeepBuffer = null;
       }
       try {
-        this.tunerNudgeBuffer = await decode(UI_SFX.tunerNudge);
-      } catch {
-        this.tunerNudgeBuffer = null;
-      }
-      try {
         this.uiDenyBuffer = await decode(UI_SFX.uiDeny);
       } catch {
         this.uiDenyBuffer = null;
@@ -934,19 +925,6 @@ export class TerminalAudio {
     }
   }
 
-  #playTunerNudge() {
-    if (this.tunerNudgeBuffer) {
-      this.#playBuffer(this.tunerNudgeBuffer, 0.85);
-      return;
-    }
-    if (!this.ctx) return;
-    const t = this.ctx.currentTime;
-    const master = this.ctx.createGain();
-    master.gain.value = this.sfxGain * 0.3;
-    master.connect(this.ctx.destination);
-    this.#tone(master, 880, 0.03, t, "sine");
-  }
-
   #playDeny() {
     if (this.uiDenyBuffer) {
       this.#playBuffer(this.uiDenyBuffer, 0.9);
@@ -1084,11 +1062,6 @@ export class TerminalAudio {
 
     if (type === "glitchClick") {
       void this.#loadUiSfx().then(() => this.#playGlitchClick());
-      return;
-    }
-
-    if (type === "tunerNudge") {
-      void this.#loadUiSfx().then(() => this.#playTunerNudge());
       return;
     }
 

@@ -16,7 +16,7 @@
 
 import { LORE_CATALOG } from "../content/lore-catalog.js";
 import { audio } from "./audio.js";
-import { hasDeepClearance } from "./clearance.js";
+import { hasImperialClearance } from "./clearance.js";
 
 export function escapeHtml(text) {
   return String(text ?? "")
@@ -48,7 +48,7 @@ function partitionMetaText() {
   const entries = LORE_CATALOG?.entries ?? [];
   const n = entries.length;
   const r = LORE_CATALOG?.recoveredCount ?? entries.filter((e) => e.recovered).length;
-  if (!hasDeepClearance()) {
+  if (!hasImperialClearance()) {
     return `${n} PARTITION${n === 1 ? "" : "S"} · SEALED`;
   }
   return `${r}/${n} RECOVERED · ONLINE`;
@@ -103,7 +103,7 @@ export function initArchives() {
       showSealedIndex(entry);
       return;
     }
-    if (!hasDeepClearance()) {
+    if (!hasImperialClearance()) {
       showImperialLocked(entry.title);
       return;
     }
@@ -127,7 +127,7 @@ export function initArchives() {
       showRecord(hits[0]);
       return;
     }
-    const deep = hasDeepClearance();
+    const deep = hasImperialClearance();
     const items = hits
       .slice(0, 24)
       .map((entry) => {
@@ -172,7 +172,7 @@ export function initArchives() {
       tokens.every((t) => (entry.search || "").includes(t))
     );
 
-    const deep = hasDeepClearance();
+    const deep = hasImperialClearance();
     const openable = hits.filter((h) => h.recovered);
     const sealedOnly = hits.length > 0 && openable.length === 0;
 

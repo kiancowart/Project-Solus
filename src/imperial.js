@@ -50,7 +50,7 @@ import { initHullPlan } from "./hull.js";
 import { initFlightLog } from "./flight-log.js";
 import { setNavInteractionLocked } from "./nav.js";
 
-const INTERCEPT_HREF = "intercept.html";
+const INTERCEPT_HREF = "index.html";
 /** CRT blackout before Imago on purge. */
 const BLACKOUT_MS = 900;
 /** Well corner ids per triangle (top-left, top-right, bottom). */

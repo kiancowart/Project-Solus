@@ -6,7 +6,7 @@
  * After changing answers, wipe progress with ?cold=1 so old flags do not stick.
  *
  * QUICK MAP
- *   BLOOD_LYRICS          intercept.html 033.3 poem timestamps
+ *   BLOOD_LYRICS          tuner 033.3 poem timestamps
  *   PUZZLE_A / PUZZLE_B   STATUS /outer and /inner
  *   FTH_HUB               Terminal command output strings
  *   OUTER_STATIONS        Hull serials + damage order (INNER code is derived)

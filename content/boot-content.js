@@ -246,7 +246,7 @@ export const WHISPER = {
     },
     {
       /**
-       * Sends them back to intercept.html → 033.3 (emergency frequency).
+       * Sends them back to the tuner → 033.3 (emergency frequency).
        * Accept the one-word answer key from the blood carrier poem.
        */
       prompt:

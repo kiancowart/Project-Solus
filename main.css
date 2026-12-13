@@ -7883,6 +7883,74 @@ select {
    INTERCEPT — Celeste AUX bleed (radio tuner → message)
    ========================================================================== */
 
+/* Phones and tablets. A narrow desktop window is not a handset. */
+.handheld-block {
+  display: none;
+}
+
+html.is-handheld body > :not(.handheld-block):not(.crt) {
+  display: none !important;
+}
+
+@media (pointer: coarse) and (max-width: 900px) {
+  body > :not(.handheld-block):not(.crt) {
+    display: none !important;
+  }
+
+  .handheld-block {
+    display: flex !important;
+  }
+}
+
+html.is-handheld .handheld-block {
+  display: flex;
+}
+
+.handheld-block {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  margin: 0;
+  padding: clamp(1.5rem, 6vw, 3.5rem);
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.85rem;
+  background: var(--void);
+  color: var(--phosphor);
+  font-family: var(--font-mono);
+  text-shadow: var(--glow-soft);
+}
+
+.handheld-block__kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+
+.handheld-block__mark {
+  color: var(--phosphor);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.handheld-block__title {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.35rem, 6vw, 2rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.handheld-block p {
+  max-width: 28rem;
+  margin: 0;
+  line-height: 1.55;
+}
+
 body.page-intercept {
   overflow: hidden;
   min-height: 100%;

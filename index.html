@@ -10,9 +10,15 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="main.css?v=20260816chart" />
+    <link rel="stylesheet" href="main.css?v=20261212gate" />
+    <script src="src/handheld.js?v=20261212text"></script>
   </head>
-  <body>
+  <body class="page-intercept">
+    <section class="handheld-block" aria-labelledby="handheld-title">
+      <p class="handheld-block__kicker"><span class="handheld-block__mark" aria-hidden="true">▽</span>LATTICE.OS // UPLINK REFUSED</p>
+      <h1 class="handheld-block__title" id="handheld-title">HANDHELD DEVICE INCOMPATIBLE</h1>
+      <p>This link does not open on upproved handhelds. If you are an approved officer, attempt to reopen the link on a terminal.</p>
+    </section>
 
     <!-- =====================================================================
          CRT OVERLAY — diegetic tube stack (visual only; palette/fonts unchanged)
@@ -32,6 +38,182 @@
 
 
     <!-- =====================================================================
+         SCREEN: INTERCEPT — AUX tuner. First screen on the shared link.
+         Message copy is the article below. Tuner logic: src/intercept.js
+         ===================================================================== -->
+    <div class="intercept-stage" id="intercept-stage" aria-label="AUX frequency tuner">
+      <div
+        class="blood-lyric"
+        id="blood-lyric"
+        aria-live="polite"
+        aria-atomic="false"
+        hidden
+      ></div>
+
+      <section class="radio" aria-label="Radio tuner">
+        <div class="radio__freq" aria-live="polite">
+          <span class="radio__freq-value">082.4</span>
+        </div>
+
+        <div class="radio__scope" aria-hidden="true">
+          <div class="radio__viz" id="radio-viz"></div>
+        </div>
+
+        <div class="radio__frame">
+          <div class="radio__rail radio__rail--top" aria-hidden="true"></div>
+          <div class="radio__rail radio__rail--bottom" aria-hidden="true"></div>
+
+          <main class="intercept" aria-label="AUX bleed intercept" aria-hidden="true">
+            <div class="intercept__layout">
+              <div class="intercept__audio-col" id="intercept-audio">
+                <button
+                  type="button"
+                  class="intercept-audio__play"
+                  id="intercept-audio-play"
+                  aria-label="Play intercept message"
+                  aria-pressed="false"
+                  disabled
+                >
+                  <svg class="intercept-audio__icon intercept-audio__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M8 5 L19 12 L8 19 Z" />
+                  </svg>
+                  <svg class="intercept-audio__icon intercept-audio__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="6" y="5" width="4" height="14" />
+                    <rect x="14" y="5" width="4" height="14" />
+                  </svg>
+                </button>
+                <div class="intercept__audio-scrub" id="intercept-audio-scrub">
+                  <p class="intercept__audio-tip" id="intercept-audio-tip" aria-hidden="true">00:00</p>
+                  <aside
+                    class="intercept__rail intercept__rail--audio crt-rail"
+                    id="intercept-audio-rail"
+                    role="slider"
+                    aria-label="Intercept audio position"
+                    aria-orientation="vertical"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    tabindex="-1"
+                  >
+                    <div class="crt-rail__fill" id="intercept-audio-fill"></div>
+                  </aside>
+                </div>
+              </div>
+
+              <div class="intercept__scroll" id="intercept-scroll">
+                <header class="intercept__head">
+                  <p class="intercept__sigil" aria-hidden="true">□</p>
+                  <p class="intercept__label">M.O.S. NU-LUNAE<br>PRESAGE PROJECTION INTERCEPTION || ID KHARON-CELESTE </p>
+                  <p class="intercept__warn">ONE WAY SIGNAL · DO NOT REPLY ON THIS FREQUENCY</p>
+                </header>
+
+                <article class="intercept__body">
+                  <p>
+                    This signal is not to be shared with anyone other than those who initially received it. Take stock of who all did.
+                    <br><br>
+                    You and I share an aquantance. <i>I need him to owe me</i>.
+                    <br><br>
+                    I've laid the ground work for a connection to a crashed Carapace ship. It's damage has it in emergency mode, making it breachable but impossible for <i>me</i> to project inside. You'll complete the connection. After that, you're on your own.
+                    <br><br>
+                    I'll get a ping when you recover it's I.C. <i>Then we'll never have to speak again</i>.
+                    <br><br>
+                    Arkhidian software is deliberately obtuse, especially if there's corruption. If you <i>absolutely need</i> help, contact our mutual aquantance. He can connect us so I can send encoded messages through that archaic OS. It's a risk and even more of a <i>fucking</i> headache to reach out like that, though. Make this easy for me and do it on your own.
+                    <br><br>
+                    If you want incentive, he said by doing this "You'll be worthy of my campaign." Don't ask me what that means. <i>I don't know</i>.
+                    <br><br>
+                    We're breaking <i>several</i> Triad laws. Spread this, and I will know. If I must, I will wipe out the exact coordinates of every individual who has even <i>thought</i> of speaking to you.
+                    <br><br>
+                    Don't get any stupid ideas.
+                  </p>
+                </article>
+              </div>
+
+              <aside class="intercept__rail intercept__rail--scroll crt-rail" aria-hidden="true" hidden>
+                <div class="crt-rail__fill" id="intercept-scroll-fill"></div>
+              </aside>
+            </div>
+          </main>
+        </div>
+
+        <footer class="intercept__foot" aria-hidden="true">
+          <nav class="lattice-routes" aria-label="Site routes">
+            <button type="button" class="lattice-route" data-route="pad" aria-label="Open clearance pad">
+              <svg class="route-icon route-icon--pad" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="4.5" y="4.5" width="4" height="4" fill="none" stroke="currentColor" />
+                <rect x="10" y="4.5" width="4" height="4" fill="none" stroke="currentColor" />
+                <rect x="15.5" y="4.5" width="4" height="4" fill="none" stroke="currentColor" />
+                <rect x="4.5" y="10" width="4" height="4" fill="none" stroke="currentColor" />
+                <rect x="10" y="10" width="4" height="4" fill="none" stroke="currentColor" />
+                <rect x="15.5" y="10" width="4" height="4" fill="none" stroke="currentColor" />
+                <rect x="4.5" y="15.5" width="4" height="4" fill="none" stroke="currentColor" />
+                <rect x="10" y="15.5" width="4" height="4" fill="none" stroke="currentColor" />
+                <rect x="15.5" y="15.5" width="4" height="4" fill="none" stroke="currentColor" />
+              </svg>
+            </button>
+            <button type="button" class="lattice-route" data-route="hub" aria-label="Return to terminal" hidden>
+              <svg class="route-icon route-icon--hub" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4.5 5.5 L19.5 5.5 L12 18.5 Z" fill="none" stroke="currentColor" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </nav>
+        </footer>
+
+        <div class="radio__controls">
+          <button
+            type="button"
+            class="radio__spin radio__spin--left"
+            aria-label="Tune down — hold to accelerate"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M16.5 3.5 L5.5 12 L16.5 20.5 Z" />
+            </svg>
+          </button>
+
+          <div class="radio__dial" aria-hidden="true">
+            <div class="radio__dial-ring">
+              <div class="radio__dial-hand"></div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="radio__spin radio__spin--right"
+            aria-label="Tune up — hold to accelerate"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7.5 3.5 L18.5 12 L7.5 20.5 Z" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="lattice-routes lattice-routes--tuner" id="tuner-routes" aria-label="Site routes" hidden>
+          <button type="button" class="lattice-route" data-route="pad" aria-label="Open clearance pad">
+            <svg class="route-icon route-icon--pad" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="4.5" y="4.5" width="4" height="4" fill="none" stroke="currentColor" />
+              <rect x="10" y="4.5" width="4" height="4" fill="none" stroke="currentColor" />
+              <rect x="15.5" y="4.5" width="4" height="4" fill="none" stroke="currentColor" />
+              <rect x="4.5" y="10" width="4" height="4" fill="none" stroke="currentColor" />
+              <rect x="10" y="10" width="4" height="4" fill="none" stroke="currentColor" />
+              <rect x="15.5" y="10" width="4" height="4" fill="none" stroke="currentColor" />
+              <rect x="4.5" y="15.5" width="4" height="4" fill="none" stroke="currentColor" />
+              <rect x="10" y="15.5" width="4" height="4" fill="none" stroke="currentColor" />
+              <rect x="15.5" y="15.5" width="4" height="4" fill="none" stroke="currentColor" />
+            </svg>
+          </button>
+          <button type="button" class="lattice-route" data-route="hub" aria-label="Return to terminal" hidden>
+            <svg class="route-icon route-icon--hub" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4.5 5.5 L19.5 5.5 L12 18.5 Z" fill="none" stroke="currentColor" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </nav>
+      </section>
+
+      <button type="button" class="boot__skip" id="intercept-skip" hidden aria-label="Skip signal">
+        &gt;
+      </button>
+    </div>
+
+    <!-- =====================================================================
          SCREEN: BOOT — Lattice OS resuscitation sequence
          Edit copy / code in: content/boot-content.js
          Flight Log stories: content/flight-log-entries.js (audio under assets/audio/voice/flight-log/)
@@ -39,7 +221,7 @@
          (build-flight-log.js is a stub — do not run it)
          Sequence: clearance keypad → log → logo → hub
          ===================================================================== -->
-    <section id="boot" class="screen screen--boot" aria-label="System boot">
+    <section id="boot" class="screen screen--boot" hidden aria-label="System boot">
 
       <div class="boot__log" id="boot-log" role="log" aria-live="polite"></div>
 
@@ -132,12 +314,12 @@
             <button type="button" class="gate__key gate__key--action" data-key="enter" aria-label="Commit">✓</button>
           </div>
           <nav class="lattice-routes lattice-routes--gate" id="gate-routes" aria-label="Site routes">
-            <a class="lattice-route" data-route="tuner" href="intercept.html" aria-label="Return to tuner">
+            <button type="button" class="lattice-route" data-route="tuner" aria-label="Return to tuner">
               <svg class="route-icon route-icon--tuner" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" />
                 <line x1="12" y1="12" x2="10.1" y2="6.85" stroke="currentColor" stroke-linecap="round" />
               </svg>
-            </a>
+            </button>
             <button
               type="button"
               class="lattice-route"
@@ -350,11 +532,11 @@
                   <rect x="15.5" y="15.5" width="4" height="4" fill="none" stroke="currentColor" />
                 </svg>
               </button>
-              <a
+              <button
+                type="button"
                 class="lattice-route lattice-route--nav"
                 data-route="tuner"
                 id="nav-goto-tuner"
-                href="intercept.html"
                 aria-label="Open tuner"
                 data-sfx="select"
                 hidden
@@ -363,7 +545,7 @@
                   <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" />
                   <line x1="12" y1="12" x2="10.1" y2="6.85" stroke="currentColor" stroke-linecap="round" />
                 </svg>
-              </a>
+              </button>
             </div>
           </div>
         </aside>
@@ -1137,6 +1319,6 @@
     <!-- =====================================================================
          SCRIPTS
          ===================================================================== -->
-    <script src="src/main.js?v=20260816chart" type="module"></script>
+    <script src="src/main.js?v=20261212gate" type="module"></script>
   </body>
 </html>

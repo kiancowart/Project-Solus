@@ -267,10 +267,6 @@ function tick(now) {
   animFrame = requestAnimationFrame(tick);
 }
 
-export function getCompassHeading() {
-  return wrapDeg(heading);
-}
-
 export function getCompassCardinal() {
   const h = Math.round(wrapDeg(heading) / 90) * 90;
   return DEG_CARDINAL[wrapDeg(h)] ?? "E";

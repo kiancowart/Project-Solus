@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * intercept.js — Radio tuner page (intercept.html only)
+ * intercept.js — Radio tuner. First screen of index.html.
  * =============================================================================
  * WHAT THIS FILE DOES
  *   Separate page from the hub. Operator spins a dial 000.0–108.0 MHz.
@@ -13,7 +13,7 @@
  *     GREETING.freq (97.9), ECHO.freq (33.3), EASTER_BEDS
  *   Blood poem lines + timestamps → BLOOD_LYRICS in content/arg-path.js
  *   Spoken intercept MP3 → INTERCEPT_MESSAGE_AUDIO
- *   Message HTML copy → intercept.html article.intercept__body
+ *   Message HTML copy → index.html article.intercept__body
  *
  * LOCK SEQUENCE (#lockGreeting)
  *   Controls fade → clean 097.9 playback (skippable) → flatten viz →
@@ -31,9 +31,6 @@
 import { audio } from "./audio.js";
 import { BLOOD_LYRICS } from "../content/arg-path.js";
 import { hasImperialClearance } from "./clearance.js";
-import { applyColdStartFromQuery } from "./progress.js";
-
-applyColdStartFromQuery();
 
 /* ==========================================================================
    INTERCEPT MESSAGE AUDIO — left rail progress / seek
@@ -232,6 +229,7 @@ export function initInterceptMessageAudio(els = {}) {
   playBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (!ready || playBtn.disabled) return;
+    if (els.canPlay && !els.canPlay()) return;
     try {
       if (audio.paused || audio.ended) {
         if (audio.ended) audio.currentTime = 0;
@@ -321,6 +319,10 @@ export function initInterceptMessageAudio(els = {}) {
       audioRail?.classList.remove("is-scrubbing");
       syncPlayingUi();
     },
+    /** True while the Presage file itself is playing (not the tuner bed). */
+    isPlaying() {
+      return !audio.paused && !audio.ended;
+    },
     destroy() {
       destroyed = true;
       if (raf) cancelAnimationFrame(raf);
@@ -356,7 +358,41 @@ function bindAmbienceUnlock() {
   }
 }
 
-bindAmbienceUnlock();
+/**
+ * Browser fullscreen only sticks inside a real click or keypress.
+ * Kept off the ambience auto-resume path, which has no user gesture.
+ */
+function bindFullscreenOnFirstGesture() {
+  const enter = (event) => {
+    if (!event?.isTrusted) return;
+    document.removeEventListener("pointerdown", enter, true);
+    document.removeEventListener("keydown", enter, true);
+    const root = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    const request = root.requestFullscreen?.bind(root) || root.webkitRequestFullscreen?.bind(root);
+    if (!request) return;
+    try {
+      const pending = request();
+      if (pending && typeof pending.catch === "function") pending.catch(() => {});
+    } catch {
+      /* ignore */
+    }
+  };
+  document.addEventListener("pointerdown", enter, true);
+  document.addEventListener("keydown", enter, true);
+}
+
+/** Boot the tuner. Safe to call once, from the shared page. */
+export function initIntercept() {
+  if (document.documentElement.classList.contains("is-handheld")) return;
+  if (!document.getElementById("intercept-stage")) return;
+  bindAmbienceUnlock();
+  bindFullscreenOnFirstGesture();
+  const tuner = new RadioTuner();
+  tuner.init();
+  document.addEventListener("lattice-show-intercept", () => tuner.returnToDial());
+  document.addEventListener("lattice-hide-intercept", () => tuner.leaveIntercept());
+}
 
 /* ==========================================================================
    TUNER CONSTANTS — frequencies, lock feel, audio beds
@@ -505,7 +541,7 @@ function setStorageFlag(key) {
 
 /**
  * RadioTuner — dial, visualizer, carrier mix, lock ritual, message reveal.
- * Instantiated once on DOMContentLoaded. All DOM ids live in intercept.html.
+ * Instantiated once from initIntercept(). Markup lives in index.html.
  */
 class RadioTuner {
   constructor() {
@@ -523,13 +559,14 @@ class RadioTuner {
     this.hubBtn = null;
     this.footHubBtn = null;
     this.tunerRoutes = $("#tuner-routes");
-    this.padBtns = [...document.querySelectorAll('.lattice-route[data-route="pad"]')];
-    this.hubBtns = [...document.querySelectorAll('.lattice-route[data-route="hub"]')];
+    const stage = this.stage ?? document.getElementById("intercept-stage");
+    this.padBtns = [...(stage?.querySelectorAll('.lattice-route[data-route="pad"]') ?? [])];
+    this.hubBtns = [...(stage?.querySelectorAll('.lattice-route[data-route="hub"]') ?? [])];
     this.skipBtn = $("#intercept-skip");
     this.messageAudio = null;
     this.lyricRoot = $("#blood-lyric");
 
-    this.freq = 82.4; // starting MHz (matches intercept.html .radio__freq-value)
+    this.freq = 82.4;
     this.dialAngle = -18;
     this.direction = 0;
     this.holdMs = 0;
@@ -613,7 +650,7 @@ class RadioTuner {
     }
   }
 
-  /** Keep terminal ambience alive when jumping to index.html. */
+  /** Stay on this page: pad opens clearance, hub opens the terminal. */
   #bindClearanceHandoff() {
     const links = [
       ...this.padBtns,
@@ -622,8 +659,10 @@ class RadioTuner {
     for (const el of links) {
       if (!el || el.dataset.ambienceBound) continue;
       el.dataset.ambienceBound = "1";
-      el.addEventListener("click", () => {
-        audio.markAmbienceLive();
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const route = el.dataset.route === "hub" ? "lattice-open-hub" : "lattice-open-pad";
+        document.dispatchEvent(new CustomEvent(route));
       });
     }
   }
@@ -704,6 +743,7 @@ class RadioTuner {
     };
 
     window.addEventListener("keydown", (e) => {
+      if (this.stage?.hidden) return;
       if (this.locked || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTypingTarget(e.target)) return;
       const dir = keyDir(e);
@@ -804,6 +844,8 @@ class RadioTuner {
 
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = MASTER_VOLUME;
+    this.audibleGain = this.ctx.createGain();
+    this.audibleGain.gain.value = this.#dialOnScreen() ? 1 : 0;
 
     source
       .connect(this.muffHp)
@@ -835,7 +877,8 @@ class RadioTuner {
     this.bloodGain.connect(this.analyser);
     this.noiseGain.connect(this.analyser);
     this.analyser.connect(this.masterGain);
-    this.masterGain.connect(this.ctx.destination);
+    this.masterGain.connect(this.audibleGain);
+    this.audibleGain.connect(this.ctx.destination);
 
     this.noiseNode.start();
     try {
@@ -850,6 +893,46 @@ class RadioTuner {
 
     this.audioReady = true;
     this.#applyAudioMix(this.clarity);
+    if (!this.#dialOnScreen()) await this.#setDialAudio(false);
+  }
+
+  /** Dial face only. The Presage message and the number pad are not the tuner. */
+  #dialOnScreen() {
+    return !this.stage?.hidden && !this.revealed;
+  }
+
+  /** Presage file only. Hidden as soon as that panel is not the one on screen. */
+  #messageOnScreen() {
+    return Boolean(this.revealed) && !this.stage?.hidden;
+  }
+
+  /**
+   * Tuner beds (static, carriers, eggs) reach the speakers only on the dial.
+   * HTML media elements are paused off-screen so they do not hold the output.
+   */
+  async #setDialAudio(on) {
+    if (!this.audioReady || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const els = [
+      this.signal,
+      this.blood,
+      ...this.eggBeds.map((bed) => bed.el),
+    ].filter(Boolean);
+    if (!on) {
+      this.audibleGain?.gain.setTargetAtTime(0, now, 0.02);
+      for (const el of els) {
+        try {
+          el.pause();
+        } catch {
+          /* ignore */
+        }
+      }
+      return;
+    }
+    this.masterGain?.gain.setTargetAtTime(MASTER_VOLUME, now, 0.05);
+    this.#applyAudioMix(this.clarity);
+    this.audibleGain?.gain.setTargetAtTime(1, now, 0.03);
+    await Promise.all(els.map((el) => el.play().catch(() => {})));
   }
 
   /** Looping noise buffer (filtered white + occasional pops). */
@@ -940,7 +1023,23 @@ class RadioTuner {
    * Main loop: accelerate dial, detent/snap, arm lock, paint viz, cue blood lyrics.
    * Speed curve: holdMs/2500 then ^1.65 — tweak those numbers to change spin feel.
    */
+  #armLoop() {
+    if (this.raf || this.stage?.hidden) return;
+    this.lastTs = performance.now();
+    this.raf = requestAnimationFrame((t) => this.#tick(t));
+  }
+
+  #haltLoop() {
+    if (!this.raf) return;
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+
   #tick(ts) {
+    if (this.stage?.hidden) {
+      this.raf = 0;
+      return;
+    }
     const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
     this.lastTs = ts;
 
@@ -1245,11 +1344,85 @@ class RadioTuner {
     }
   }
 
+  /**
+   * Leave the Presage message and show the dial again.
+   * The message only returns if the operator holds 097.9 once more.
+   */
+  returnToDial() {
+    this.dialEpoch = (this.dialEpoch ?? 0) + 1;
+    this.locked = false;
+    this.revealed = false;
+    this.flatViz = false;
+    this.hideBars = false;
+    this.direction = 0;
+    this.holdMs = 0;
+    this.lockHoldMs = 0;
+    this.freq = 82.4;
+    this.dialAngle = -18;
+    this.#renderFreq();
+    this.#renderDial();
+    this.#setClarity(0);
+
+    this.root?.classList.remove(
+      "radio--locked",
+      "radio--controls-out",
+      "radio--controls-gone",
+      "radio--flat",
+      "radio--bars-gone",
+      "radio--splitting",
+      "radio--message",
+      "radio--spinning",
+      "radio--on-signal",
+      "radio--on-echo",
+      "radio--freq-gold"
+    );
+    this.stage?.classList.remove(
+      "intercept-stage--locked",
+      "intercept-stage--opening",
+      "intercept-stage--open"
+    );
+    this.message?.classList.remove("intercept--revealed");
+    this.message?.setAttribute("aria-hidden", "true");
+    this.ctaFoot?.classList.remove("intercept__foot--in");
+    this.ctaFoot?.setAttribute("aria-hidden", "true");
+    this.stopMessagePlayback();
+    void this.#setDialAudio(true);
+    this.#armLoop();
+    if (this.skipBtn) this.skipBtn.hidden = true;
+    for (const btn of [this.btnLeft, this.btnRight]) {
+      if (!btn) continue;
+      btn.disabled = false;
+      btn.classList.remove("is-active");
+      btn.removeAttribute("aria-disabled");
+    }
+    this.#syncClearanceExit();
+  }
+
+  /**
+   * Pause the Presage message file and let terminal ambience continue.
+   * A playing HTML audio element otherwise holds the output until the next music cue.
+   */
+  stopMessagePlayback() {
+    const wasPlaying = this.messageAudio?.isPlaying?.() === true;
+    this.messageAudio?.hide();
+    if (wasPlaying && audio.enabled) void audio.enable();
+  }
+
+  /** Number pad or terminal: silence the dial and the Presage file. */
+  leaveIntercept() {
+    this.dialEpoch = (this.dialEpoch ?? 0) + 1;
+    this.stopMessagePlayback();
+    void this.#setDialAudio(false);
+    this.#haltLoop();
+  }
+
   /** Sit still on a lockable carrier for LOCK_HOLD_MS → freeze dial and run ritual. */
   async #lockOn(carrier) {
     if (this.locked) return;
     if (carrier.lockable === false) return;
 
+    this.dialEpoch = (this.dialEpoch ?? 0) + 1;
+    const epoch = this.dialEpoch;
     this.locked = true;
     this.activeCarrier = carrier;
     this.direction = 0;
@@ -1272,22 +1445,25 @@ class RadioTuner {
     }
 
     await this.#ensureAudio();
+    if (epoch !== this.dialEpoch) return;
     if (this.bloodGain && this.ctx) {
       this.bloodGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
     }
     for (const bed of this.eggBeds) {
       bed.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
     }
-    await this.#lockGreeting();
+    await this.#lockGreeting(epoch);
   }
 
   /**
    * 097.9 lock choreography. Waits (#wait) are the edit points for pacing.
    * Skip button / Enter aborts #playCleanSignal early.
    */
-  async #lockGreeting() {
+  async #lockGreeting(epoch) {
+    const live = () => epoch === this.dialEpoch;
     // Dial / arrows / freq leave; visualizer stays through the playback
     await this.#wait(280);
+    if (!live()) return;
     this.root?.classList.add("radio--controls-out");
     if (!audio.enabled) {
       try {
@@ -1298,18 +1474,22 @@ class RadioTuner {
     }
     audio.playGlitchBurst({ count: 5, gapMs: 75 });
     await this.#wait(900);
+    if (!live()) return;
     this.root?.classList.add("radio--controls-gone");
 
     await this.#playCleanSignal();
+    if (!live()) return;
 
     this.flatViz = true;
     this.root?.classList.add("radio--flat");
     await this.#wait(1800);
+    if (!live()) return;
 
     this.hideBars = true;
     this.root?.classList.add("radio--bars-gone");
     audio.playGlitchBurst({ count: 5, gapMs: 75 });
     await this.#wait(900);
+    if (!live()) return;
 
     this.root?.classList.add("radio--splitting");
     this.stage?.classList.add("intercept-stage--opening");
@@ -1317,6 +1497,7 @@ class RadioTuner {
     if (audio.enabled) audio.play("revealScan", { durationMs: openMs });
     else void audio.enable().then(() => audio.play("revealScan", { durationMs: openMs }));
     await this.#wait(openMs);
+    if (!live()) return;
 
     this.#revealMessage();
   }
@@ -1324,6 +1505,7 @@ class RadioTuner {
   /** Un-muffle 097.9, play once (13s cap), fade master. */
   async #playCleanSignal() {
     if (!this.signal || !this.ctx) return;
+    const epoch = this.dialEpoch;
 
     const t = this.ctx.currentTime;
     this.noiseGain.gain.setTargetAtTime(0.009, t, 0.08);
@@ -1381,7 +1563,9 @@ class RadioTuner {
     } catch {
       /* ignore */
     }
-    this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.18);
+    if (epoch === this.dialEpoch) {
+      this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.18);
+    }
   }
 
   /** Show intercept message + init left-rail audio. CTA foot fades in after 700ms. */
@@ -1394,9 +1578,12 @@ class RadioTuner {
     this.message?.setAttribute("aria-hidden", "false");
 
     if (!this.messageAudio) {
-      this.messageAudio = initInterceptMessageAudio();
+      this.messageAudio = initInterceptMessageAudio({
+        canPlay: () => this.#messageOnScreen(),
+      });
     }
     this.messageAudio.show();
+    void this.#setDialAudio(false);
 
     window.setTimeout(() => {
       this.ctaFoot?.classList.add("intercept__foot--in");
@@ -1410,6 +1597,3 @@ class RadioTuner {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  new RadioTuner().init();
-});

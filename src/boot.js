@@ -24,8 +24,7 @@
  *   After ACCEPTED, #boot-skip / Enter jumps straight to hub.
  *
  * URL
- *   index.html?hub=1  — skip pad if Imperial is already granted
- *                       (used by intercept.html hub route)
+ *   index.html?hub=1  — skip the pad when Imperial is already granted
  * =============================================================================
  */
 
@@ -61,6 +60,7 @@ import { setWhisperPadVisible, whisperPadControl } from "./whisper.js";
 import { typeChannelBanner, updateAudioToggle } from "./nav.js";
 import { startChrono } from "./chrono.js";
 import { wipeLatticeProgress } from "./progress.js";
+import { showLatticeScreen } from "./screens.js";
 
 /* ==========================================================================
    BOOT SEQUENCE — clearance keypad → log → logo → hub
@@ -202,8 +202,7 @@ export function runClearanceGate(skippedRef) {
     if (hubBtn) hubBtn.hidden = !hasImperialClearance();
 
     interceptLink?.addEventListener("click", () => {
-      // Carry ambient bed across full-page jump back to the tuner
-      if (audio.enabled) audio.markAmbienceLive();
+      showLatticeScreen("intercept");
     });
 
     const render = () => {
@@ -446,7 +445,8 @@ export function runClearanceGate(skippedRef) {
     };
 
     const onKeydown = async (e) => {
-      if (gate.hidden) return;
+      const bootScreen = document.getElementById("boot");
+      if (bootScreen?.hidden || gate.hidden) return;
       if (e.target.closest?.("#whisper")) return;
       if (!audio.enabled && ((e.key >= "0" && e.key <= "9") || e.key === "Enter")) {
         await audio.enable();
@@ -473,12 +473,9 @@ export function runClearanceGate(skippedRef) {
 
 /** Hide boot screen, show hub, start chrono + soundtrack, type the banner. */
 export async function enterHub() {
-  const bootScreen = document.getElementById("boot");
-  const hubScreen = document.getElementById("hub");
   const logoStage = document.getElementById("boot-logo");
 
-  bootScreen.hidden = true;
-  hubScreen.hidden = false;
+  showLatticeScreen("hub");
   if (logoStage) {
     logoStage.hidden = true;
     logoStage.classList.remove("is-visible", "is-loading");
@@ -500,14 +497,11 @@ export async function enterHub() {
 
 /** Leave hub and reopen the clearance keypad; success returns to hub. */
 export async function returnToClearance() {
-  const bootScreen = document.getElementById("boot");
-  const hubScreen = document.getElementById("hub");
   const log = document.getElementById("boot-log");
   const skipBtn = document.getElementById("boot-skip");
   const logoStage = document.getElementById("boot-logo");
 
-  hubScreen.hidden = true;
-  bootScreen.hidden = false;
+  showLatticeScreen("boot");
   log.innerHTML = "";
   log.classList.remove("is-dimmed");
   skipBtn.hidden = true;
@@ -568,11 +562,29 @@ export function initImagoReturn() {
   });
 
   document.getElementById("nav-goto-tuner")?.addEventListener("click", () => {
-    if (audio.enabled) audio.markAmbienceLive();
+    showLatticeScreen("intercept");
   });
 }
 
-/** index.html?hub=1 from intercept — strip the flag; only skip pad if Imperial. */
+/** Tuner → terminal, after Imperial. Skips the pad. */
+export async function openHubSkippingPad() {
+  if (!hasImperialClearance()) return;
+  const skipBtn = document.getElementById("boot-skip");
+  if (skipBtn) skipBtn.hidden = true;
+  const gate = document.getElementById("boot-gate");
+  if (gate) gate.hidden = true;
+  setWhisperPadVisible(false);
+  try {
+    await audio.enable();
+    updateAudioToggle(true);
+    await audio.startSoundtrack(MUSIC?.postImperialDefault ?? "ascendancy");
+  } catch {
+    /* ignore */
+  }
+  await enterHub();
+}
+
+/** index.html?hub=1 — strip the flag; only skip the pad if Imperial is already granted. */
 function consumeHubEntryQuery() {
   try {
     const url = new URL(window.location.href);

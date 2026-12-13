@@ -53,11 +53,6 @@ export function hasImperialClearance() {
   }
 }
 
-/** @deprecated use hasImperialClearance */
-export function hasDeepClearance() {
-  return hasImperialClearance();
-}
-
 /** Write the Imperial flag. Call completeImperialBind() in imperial.js for the full unlock. */
 export function grantImperialClearance() {
   sessionImperial = true;
@@ -66,11 +61,6 @@ export function grantImperialClearance() {
   } catch {
     /* session flag still unlocks */
   }
-}
-
-/** @deprecated use grantImperialClearance */
-export function grantDeepClearance() {
-  grantImperialClearance();
 }
 
 /* ==========================================================================
