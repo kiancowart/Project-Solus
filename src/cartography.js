@@ -12,7 +12,7 @@
  *   sequence        — click nodes in order (Qamor landing legs)
  *   reorder         — drag verse lines (Ikeph blood poem)
  *   chrono-rings    — align header clock (Terra) via chrono.js
- *   text            — type an answer (Deshret phrase, Uros "zezura")
+ *   text            — type an answer (Deshret phrase, Uros "zezura", Nu Lunae pass key)
  *   cardinal-eye    — look N/E/S/W on the header compass (Teavicta)
  *   morse-translate — partner Morse (Heixin)
  *   lights-out      — 3×5 toggle grid (Haider)
@@ -96,6 +96,22 @@ function answersMatch(input, answers) {
   });
 }
 
+/**
+ * Typed-lock answers. `answers` is the list used by The Nine.
+ * `passKey` is the single string to edit for Nu Lunae (case-insensitive;
+ * a trailing comma is accepted either way).
+ */
+function textPuzzleAnswers(puzzle) {
+  const list = [...(puzzle?.answers ?? [])];
+  const key = String(puzzle?.passKey ?? "").trim();
+  if (!key) return list;
+  list.push(key);
+  const bare = key.replace(/,+\s*$/, "").trim();
+  if (bare && !list.includes(bare)) list.push(bare);
+  if (!key.endsWith(",")) list.push(`${key},`);
+  return list;
+}
+
 /** Build the chart SVG, readout, and per-planet lock UIs. */
 export function initCartography() {
   const mapHost = document.getElementById("chart-map");
@@ -167,6 +183,8 @@ export function initCartography() {
   let stopWire = null;
   let selectedId = null;
   let selectedG = null;
+  /** Filled in once the Teavicta ? satellite exists. */
+  let syncMysteryMark = () => {};
 
   const showIdle = () => {
     if (stopWire) {
@@ -275,23 +293,29 @@ export function initCartography() {
     const facts = scrambleUnclearedPlanetNames(d.facts ?? d.body ?? "");
     const why = scrambleUnclearedPlanetNames(d.sealWhy ?? "");
     const scanClass = scanIn ? " is-scanning-in" : "";
-    readout.innerHTML = `
-      <div class="chart-dossier${scanClass}">
-        <div class="wire-globe" aria-hidden="true">
+    const showGlobe = d.globe !== false;
+    const globe = showGlobe
+      ? `<div class="wire-globe" aria-hidden="true">
           <svg class="wire-globe__svg" viewBox="0 0 100 100">
             <circle class="wire-globe__rim" cx="50" cy="50" r="44" fill="none" />
             <g class="wire-globe__lats"></g>
             <g class="wire-globe__lons"></g>
           </svg>
           <div class="wire-globe__scan"></div>
-        </div>
+        </div>`
+      : "";
+    readout.innerHTML = `
+      <div class="chart-dossier${scanClass}">
+        ${globe}
         <p class="chart-dossier__title">${d.title}</p>
         ${sealLine}
         <p class="chart-dossier__body">${facts}</p>
         ${why ? `<p class="chart-dossier__body chart-dossier__body--seal">${why}</p>` : ""}
       </div>`;
-    const globeSvg = readout.querySelector(".wire-globe__svg");
-    if (globeSvg) stopWire = startWireGlobe(globeSvg);
+    if (showGlobe) {
+      const globeSvg = readout.querySelector(".wire-globe__svg");
+      if (globeSvg) stopWire = startWireGlobe(globeSvg);
+    }
     if (scanIn && !prefersReducedMotion()) {
       audio.play("revealScan", { durationMs: 720, gainScale: 2.6 });
     }
@@ -323,6 +347,7 @@ export function initCartography() {
       unlockRevealTimer = 0;
       unlockRevealBusy = false;
       refreshPlanetLabels({ animate: false });
+      syncMysteryMark();
       showDossier(planetId, { scanIn: true });
     };
 
@@ -1467,7 +1492,7 @@ export function initCartography() {
     }
 
 
-    // Default: typed-answer lock (Deshret blood phrase, Uros "zezura", …)
+    // Default: typed-answer lock (Deshret, Uros, Nu Lunae pass key, …)
     readout.innerHTML = `
       <div class="chart-lock" id="chart-lock">
         <p class="chart-lock__title is-scrambled">${name}</p>
@@ -1485,7 +1510,7 @@ export function initCartography() {
     input?.focus();
     form?.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (answersMatch(input?.value, puzzle.answers)) unlockAndShow(planetId);
+      if (answersMatch(input?.value, textPuzzleAnswers(puzzle))) unlockAndShow(planetId);
       else {
         const feedback = readout.querySelector("#chart-lock-feedback");
         if (feedback) feedback.textContent = "REJECTED";
@@ -1529,6 +1554,21 @@ export function initCartography() {
   };
 
   const showMystery = () => {
+    const id = mystery?.id;
+    const cleared = hasImperialClearance();
+    const solved = Boolean(id) && isDossierUnlocked(id);
+
+    /* Imperial + pass key accepted → same dossier reveal as a planet, no globe. */
+    if (cleared && solved) {
+      showDossier(id);
+      return;
+    }
+    /* Imperial, still locked → same typed purge as Deshret / Uros. */
+    if (cleared && id && CHART_PUZZLES[id]) {
+      showPuzzle(id);
+      return;
+    }
+
     audio.play("dropdownToggle");
     if (stopWire) {
       stopWire();
@@ -1536,7 +1576,7 @@ export function initCartography() {
     }
     paintArchive(null);
     const text = scrambleUnclearedPlanetNames(
-      mystery?.readout ?? "NU LUNAE // AUX bleed — not Imperial."
+      mystery?.readout ?? "NU LUNAE — DATA INACCESSIBLE // IC RECOVERY REQUIRED"
     );
     readout.innerHTML = `<p class="chart__mystery">${text}</p>`;
   };
@@ -1723,6 +1763,44 @@ export function initCartography() {
     showMystery
   );
 
+  /** ? until the pass key lands, then a square with the name beside it (Sturm-style). */
+  syncMysteryMark = () => {
+    const g = mysteryMover?.g;
+    if (!g || !mystery) return;
+    const content = g.querySelector(".chart-svg__content");
+    const mark = content?.querySelector(".chart-svg__mark");
+    if (!content || !mark) return;
+
+    const solved =
+      hasImperialClearance() && isDossierUnlocked(mystery.id);
+    g.classList.toggle("is-solved", solved);
+
+    if (!solved) {
+      mark.textContent = mystery.mark ?? "?";
+      mark.setAttribute("y", "4");
+      content.querySelector(".chart-svg__label")?.remove();
+      g.setAttribute("aria-label", "Nu Lunae anomaly in Teavicta orbit");
+      fitSelectBox(g);
+      return;
+    }
+
+    const name = String(mystery.solvedName ?? "NU-LUNAE");
+    mark.textContent = mystery.solvedMark ?? "□";
+    mark.setAttribute("y", "4");
+    let label = content.querySelector(".chart-svg__label");
+    if (!label) {
+      label = add(
+        "text",
+        { class: "chart-svg__label chart-svg__label--sturm", x: 8, y: 3 },
+        content
+      );
+    }
+    label.textContent = name;
+    g.setAttribute("aria-label", name);
+    fitSelectBox(g);
+  };
+  syncMysteryMark();
+
   mapHost.replaceChildren(svg);
   const refitAll = () => {
     svg
@@ -1738,12 +1816,18 @@ export function initCartography() {
   // Refresh Vol tray as dossiers unlock elsewhere
   window.addEventListener("lattice:dossier", () => {
     refreshPlanetLabels({ animate: true });
+    syncMysteryMark();
     if (selectedId === "sturm") showSturm();
     else if (selectedId === mystery?.id) showMystery();
     else if (selectedId && isDossierUnlocked(selectedId)) showDossier(selectedId);
     if (selectedId !== "vol") return;
     if (isDossierUnlocked("vol")) return;
     selectPlanet("vol");
+  });
+
+  window.addEventListener("lattice:clearance", () => {
+    syncMysteryMark();
+    if (selectedId === mystery?.id) showMystery();
   });
 
   if (!prefersReducedMotion()) {

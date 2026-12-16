@@ -9,7 +9,7 @@
  * rebuild checklist. A future importer may emit flight-log-entries.js once
  * Obsidian entry frontmatter matches the live flat schema.
  *
- * Archives digests (not Flight Log) use: node scripts/build-lore-catalog.js
+ * Archives Ship Memory is offline (src/archives.js) — no catalog build.
  * =============================================================================
  */
 
@@ -29,7 +29,7 @@ function main() {
     "STUB: build-flight-log.js does not update the site.\n" +
     "Live copy: content/flight-log-entries.js\n" +
     "Draft desk: lore/Player Facing/Flight Log/ (promote manually).\n" +
-    "For Archives Ship Memory: node scripts/build-lore-catalog.js";
+    "Archives Ship Memory is offline (src/archives.js).";
 
   if (!fs.existsSync(journalsPath)) {
     console.error(hint);

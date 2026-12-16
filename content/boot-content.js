@@ -10,7 +10,7 @@
  *   Puzzle answers / seals (ARG)       → content/arg-path.js
  *   Flight Log stories                 → content/flight-log-entries.js
  *                                         (draft in lore/Player Facing/Flight Log/; promote manually)
- *   Archives lore                     → lore/Player Facing/Archives/ + build-lore-catalog.js
+ *   Archives                           → offline (src/archives.js); Ship Memory search disabled
  *   Tuner frequencies                 → src/intercept.js constants
  *
  * SEQUENCE:  clearance keypad  →  scrolling log  →  Empire logo  →  hub
@@ -52,7 +52,7 @@ export const ACCESS_CODE = "512";
 /* ---------------------------------------------------------------------------
    IMPERIAL CLEARANCE — ARG finale unlock (persisted in localStorage)
    Pad code reaches the hub + STATUS. STATUS puzzles unlock Flight Log &
-   System Chart. Imperial 9-slot assembly opens Archives / Guest Channel.
+   System Chart. Imperial 9-slot assembly opens Archives / Imported Channels.
    --------------------------------------------------------------------------- */
 export const CLEARANCE = {
   storageKey: "lattice.clearance",
@@ -316,33 +316,31 @@ export const WHISPER = {
 };
 
 /* ---------------------------------------------------------------------------
-   GUEST CHANNEL — sub-channels under External dropdown
-   --------------------------------------------------------------------------- */
-export const GUEST_SUBCHANNELS = {
-  corruptLabel: "▓█░4F2·92A",
-};
+   IMPORTED CHANNELS — sub-channels under External dropdown
+   ---------------------------------------------------------------------------
+   ★ EDIT CHANNEL BODY COPY HERE ★
 
-/* ---------------------------------------------------------------------------
-   GUEST CHANNEL — campaign roster (edit as tables run)
-   status: "SEALED" | "ACTIVE" | "ARCHIVED"
-   Optional archiveIds: lore-catalog entry ids to hint in the briefing
+   luxMori.message  → text shown in LUX MORI after the passphrase unlocks
+   hex.message      → text shown in 4357555a48455245 (no passphrase)
+
+   luxMori.passphrase → phrase the operator must enter (case-insensitive)
    --------------------------------------------------------------------------- */
-export const GUEST_CAMPAIGNS = {
-  emptyTitle: "GUEST CHANNEL",
-  emptyBody: "AUX link idle — no active roster. Campaign dossiers will appear here.",
-  campaigns: [
-    /* Example when you publish a table:
-    {
-      id: "camp-01",
-      title: "Simulacrum — First Descent",
-      status: "ACTIVE",
-      cycle: "1557 · C.12",
-      briefing:
-        "Guest operators cordoned under AUX. Flight record of Solus remains sealed from this channel.",
-      archiveIds: [],
-    },
-    */
-  ],
+export const IMPORTED_CHANNELS = {
+  dropdownLabel: "IMPORTED CHANNELS",
+  luxMori: {
+    label: "LUX MORI",
+    title: "EXTERNAL // LUX MORI",
+    passphrase: "A BANQUET OF ENTROPY",
+    // ▼ LUX MORI channel text (edit me)
+    message: 
+    "Our system is one made from the ashes of ancients. The aftermath of old mistakes, of old lies, and old secrets. The structures on which these governments and factions have forged themselves are fragile. As war continues to rage and the weight of years continues to compound, all of it will likely burn. Us with it. We live in a universe of stars waiting to die.\n\nYou've looked through the experience of one person who lived in this universe, and I ask you if you are content to only watch, or if you would bring about a change.\n\nThe Arkhidian Empire rules half the system through sacrements to a profane ruler. The Nivian Republic rules the other half of the universe, owing its strength to the whims of a unintelligible machine god. The only space between those two states is a state of struggle. I want to disrupt this status quo. I want to bring humanity's golden age back at any cost and end what has been an almost 2000 year dark age.\n\nThis is the manifesto of Lux Mori, and this is why I have called you all here. Celeste does not see things the way I do, but she's content to help as long as I have something she doesn't. Though, unfortunately for me, I owe her now. Heh. Unfortunetly I'm a man of my word. Nonetheless, you all have access to an interface to Lattice.OS, which will be good for any continued communication and expansion of knowledge. We're far from done here, but plans take time. Hold onto this connection, and if you want to walk this path with me, then you know where to find me.\n\nSigned, 4185",
+  },
+  hex: {
+    label: "4357555a48455245",
+    title: "EXTERNAL // 4357555a48455245",
+    // ▼ 4357555a48455245 channel text (edit me)
+    message: "596F7527766520646F6E652069742E204920696D6167696E6520796F752772652070726F7564206F6620796F757273656C662E2054686F75676820697420646566696E6974656C792073686F7773207468617420796F75206172656E27742066616D696C69617220776974682041726B6968696461696E20746563682E204D616B6573206D6520616C6C20746865206D6F726520637572696F757320776865726520796F7520616E6420796F757220667269656E64206172652066726F6D2E204E6F742074686174206974206D6174746572732E20416674657220616C6C2C20696620796F7527726520736D6172742C20796F75276C6C20737461792066617220617761792066726F6D206D652E200A0A4275742E20596F75206469642C206576656E20696620696E616476657274656E746C792C2068656C70206D652E200A0A536F2C20666F72206F6C642074696D6573272073616B652C20686572652773206120667265656269652E0A0A3520332034207C203620372038207C2039203120320A3620372032207C203120392035207C2033203420380A3120392038207C203320342032207C2035203620370A5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F0A3820352039207C203720362031207C2034203220330A3420322036207C203820352033207C2037203920310A3720312033207C203920322034207C2038203520360A5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F0A3920362031207C203520332037207C2032203820340A3220382037207C203420312039207C2036203320350A3320342035207C203220382036207C203120372039",
+  },
 };
 
 /* ---------------------------------------------------------------------------

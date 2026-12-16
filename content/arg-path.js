@@ -35,6 +35,13 @@ export const ARG_PROGRESS_KEYS = {
   sealOrder: "lattice.sealOrder",
   /** Descramble animations already played (persist across channel revisits) */
   descrambled: "lattice.descrambled",
+  /**
+   * Flight Log entry-recovery collects.
+   * Which fragment opens which entries is edited in content/flight-log-entries.js
+   * (ENTRY_RECOVERY_FRAGMENTS), not here. Do not rename this key unless you
+   * also wipe old saves (?cold=1).
+   */
+  entryRecovery: "lattice.entryRecovery",
 };
 
 /* ---------------------------------------------------------------------------
@@ -67,7 +74,7 @@ export const PUZZLE_A = {
   promptKhan: "ENTR KHAN ID",
   successLine: "OUTER AUTH OK — OPTICS BUS ARMED",
   helpLine:
-    "CMDS: /help · /outer · /inner · /landing · /fragment · /echo · /translate · /passage",
+    "CMDS: /help · /outer · /inner · /landing · /translate",
   unknownLine: "CMD NOT RECOGNIZED — TYPE /help FOR COMMAND LIST",
 };
 
@@ -83,26 +90,19 @@ export const FTH_HUB = {
     "PROFILE · NEUTRAL",
     "  ACTUATION // L-3 · L-5 · L-6 · L-4",
   ].join("\n"),
-  volumeSealed: "FRAGMENT SEALED — CLAIM THAT WORLD'S FRAGMENT FIRST",
-  volumeUsage: "USAGE: /fragment <planet>  — confirms fragment after claim",
   celeste: "Turn around.",
-  echoOk: [
-    "ECHO // DAMAGE ORDER REPLAY",
-    "EL0 @ 03:14:08 → WL3 @ 03:29:41 → NR5 @ 03:47:19",
-    "TIME RULE // (first digit of each HH) → 760 HEIXIN VOLUME",
-    "SERIALS LOGGED // EL0 WL3 NR5",
-  ].join("\n"),
-  echoNeedInner: "ECHO SEALED — RESTORE INNER FIRST",
   translateUsage: [
     "STATUS // DEGRADED — FULL LEXICON CORRUPTED",
     "PARTIAL LEXICON RECOVERY // EMPIRE MOTTO (EN · AR-LATN · AR · HEX)",
     "PARTIAL LEXICON RECOVERY // MORSE KEY (.-/  ·  EN)",
+    "CODEC ONLINE // HEX STRING ↔ ASCII",
     "USAGE: /translate <string>",
   ].join("\n"),
-  translateMiss: [
-    "TRANSLATE // LEXICON MISS",
-    "ERR — INPUT NOT IN BOUND CORPUS",
-    "HINT // BLOOD PHRASE TABLE · OR PARTNER MORSE ROW",
+  translateHexOk: "TRANSLATE // HEX → ASCII",
+  translateAsciiOk: "TRANSLATE // ASCII → HEX",
+  translateHexFail: [
+    "TRANSLATE // HEX PARSE FAIL",
+    "ERR — STRING IS NOT TEXT",
   ].join("\n"),
 };
 
@@ -317,16 +317,74 @@ export function empireBloodPhraseHex() {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Uppercase contiguous UTF-8 hex, same shape as the Imperial caption. */
+export function encodeUtf8Hex(text) {
+  const bytes = new TextEncoder().encode(String(text ?? ""));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0").toUpperCase()).join("");
+}
+
+function isReadableTerminalText(text) {
+  let visible = false;
+  for (const ch of text) {
+    const c = ch.codePointAt(0);
+    const ok =
+      c === 0x09 ||
+      c === 0x0a ||
+      (c >= 0x20 && c <= 0x7e) ||
+      (c > 0x7e && c !== 0xfffd);
+    if (!ok) return false;
+    if (c !== 0x09 && c !== 0x0a && c !== 0x20) visible = true;
+  }
+  return visible;
+}
+
+/**
+ * Hex dump → text for /translate.
+ * Accepts contiguous hex, spaced bytes, colons, dashes, and 0x prefixes.
+ * Returns null when the payload is not a hex dump (caller encodes it as ASCII).
+ * Returns { ok: false } when it is a dump but not readable text.
+ */
+export function decodeHexString(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  if (!/^(?:0x)?[0-9a-f]+(?:[\s:_-]+(?:0x)?[0-9a-f]+)*$/i.test(s)) return null;
+
+  const separated = /[\s:_-]/.test(s);
+  const hex = s.replace(/0x/gi, "").replace(/[\s:_-]/g, "");
+  if (!hex) return null;
+  const dumpLike = separated || hex.length >= 8;
+  if (hex.length < 2 || hex.length % 2 !== 0) return dumpLike ? { ok: false } : null;
+
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return dumpLike ? { ok: false } : null;
+  }
+  text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  if (!isReadableTerminalText(text)) return dumpLike ? { ok: false } : null;
+  return { ok: true, text };
+}
+
 /* ---------------------------------------------------------------------------
    Empire seals — Empress purity facets + planet associations
    Bands: veil (Inner), neutral (Center), scourge (Outer)
    Well positions shuffle within each band on cold wipe.
+
+   `fragment` values below are defaults only. Live words are edited in
+   content/flight-log-entries.js via fragEntry({ word }) and synced onto
+   these rows when the Flight Log builds (boot-content → buildFlatFlightLog).
    --------------------------------------------------------------------------- */
 export const EMPIRE_SEALS = [
   {
     id: "devotion",
     name: "DEVOTION",
-    facet: "Faith and loyalty",
+    facet: "Faith and loyalty to Her and Her Empire",
     band: "veil",
     planetId: "qamor",
     planetName: "Qamor",
@@ -335,7 +393,7 @@ export const EMPIRE_SEALS = [
   {
     id: "erudition",
     name: "ERUDITION",
-    facet: "Wisdom and study",
+    facet: "Study and evocation of Her wisdom",
     band: "veil",
     planetId: "ikeph",
     planetName: "Ikeph",
@@ -344,7 +402,7 @@ export const EMPIRE_SEALS = [
   {
     id: "resolution",
     name: "RESOLUTION",
-    facet: "Endurance in faith and physical",
+    facet: "Steadfastness in faith and physical",
     band: "veil",
     planetId: "terra",
     planetName: "Terra",
@@ -353,7 +411,7 @@ export const EMPIRE_SEALS = [
   {
     id: "communion",
     name: "COMMUNION",
-    facet: "Oneness with her and the Empire — unity",
+    facet: "Oneness with Her and Her Empire",
     band: "neutral",
     planetId: "deshret",
     planetName: "Deshret",
@@ -362,7 +420,7 @@ export const EMPIRE_SEALS = [
   {
     id: "justice",
     name: "JUSTICE",
-    facet: "Lawfulness; testifying against heresy",
+    facet: "Following, practicing, and invoking Her law",
     band: "neutral",
     planetId: "teavicta",
     planetName: "Teavicta",
@@ -371,7 +429,7 @@ export const EMPIRE_SEALS = [
   {
     id: "ambition",
     name: "AMBITION",
-    facet: "Hunger for Empire growth and growing faith",
+    facet: "Hunger to be more faithful, and to see Her Empire grow",
     band: "neutral",
     planetId: "uros",
     planetName: "Uros",
@@ -380,7 +438,7 @@ export const EMPIRE_SEALS = [
   {
     id: "dominance",
     name: "DOMINANCE",
-    facet: "Display of power; crusading",
+    facet: "To crusade and show Her power",
     band: "scourge",
     planetId: "heixin",
     planetName: "Heixin",
@@ -389,7 +447,7 @@ export const EMPIRE_SEALS = [
   {
     id: "sacrifice",
     name: "SACRIFICE",
-    facet: "Giving up things for Empire",
+    facet: "Oblation of all that could contribute to Her and Her Empire",
     band: "scourge",
     planetId: "haider",
     planetName: "Haider",
@@ -398,7 +456,7 @@ export const EMPIRE_SEALS = [
   {
     id: "vengeance",
     name: "VENGEANCE",
-    facet: "Wrath against foes and heretics",
+    facet: "Wrath against Her foes and heretics",
     band: "scourge",
     planetId: "vol",
     planetName: "Vol",
@@ -426,7 +484,7 @@ export const SEAL_BANDS = {
 };
 
 /**
- * Lookup helpers for seals / fragments (Chart · Imperial · Terminal).
+ * Lookup helpers for seals / fragments (Chart · Imperial).
  */
 export function sealById(id) {
   return EMPIRE_SEALS.find((s) => s.id === id) ?? null;
@@ -439,7 +497,7 @@ export function sealByPlanetId(planetId) {
   return EMPIRE_SEALS.find((s) => s.planetId === id) ?? null;
 }
 
-/** Resolve a seal from a recovered fragment word (tray / /fragment). */
+/** Resolve a seal from a recovered fragment word (Imperial tray). */
 export function sealByFragment(fragment) {
   const f = String(fragment ?? "")
     .trim()

@@ -17,6 +17,7 @@ const FRAG_KEY = ARG_PROGRESS_KEYS.fragments;
 const PLANETS_KEY = ARG_PROGRESS_KEYS.planets;
 const SEAL_ORDER_KEY = ARG_PROGRESS_KEYS.sealOrder;
 const DESCRAMBLE_KEY = ARG_PROGRESS_KEYS.descrambled;
+const ENTRY_RECOVERY_KEY = ARG_PROGRESS_KEYS.entryRecovery;
 
 let sessionHull = null;
 let sessionUnlock = null;
@@ -25,6 +26,7 @@ let sessionFrags = null;
 let sessionPlanets = null;
 let sessionSealOrder = null;
 let sessionDescrambled = null;
+let sessionEntryRecovery = null;
 
 function readJson(key, sessionRef, fallback) {
   if (sessionRef.value) return sessionRef.value;
@@ -56,6 +58,7 @@ const fragRef = { value: null };
 const planetsRef = { value: null };
 const sealOrderRef = { value: null };
 const descrambleRef = { value: null };
+const entryRecoveryRef = { value: null };
 
 export function getHullProgress() {
   return readJson(HULL_KEY, hullRef, {
@@ -146,6 +149,22 @@ export function markFragmentRecovered(fragmentId) {
   );
   if (slot?.planetId) markPlanetCleared(slot.planetId);
 
+  return set;
+}
+
+/* Flight Log entry-recovery fragments (locks). Separate from Imperial seal words. */
+export function getRecoveredEntryFragments() {
+  const data = readJson(ENTRY_RECOVERY_KEY, entryRecoveryRef, { ids: [] });
+  const ids = Array.isArray(data.ids) ? data.ids : [];
+  return new Set(ids.map((id) => String(id ?? "").trim()).filter(Boolean));
+}
+
+export function markEntryFragmentRecovered(fragmentId) {
+  const id = String(fragmentId ?? "").trim();
+  if (!id) return getRecoveredEntryFragments();
+  const set = getRecoveredEntryFragments();
+  set.add(id);
+  writeJson(ENTRY_RECOVERY_KEY, entryRecoveryRef, { ids: [...set] });
   return set;
 }
 
@@ -246,10 +265,12 @@ export function getVolTrayPlanets({ limit = 3, exclude = "vol" } = {}) {
     const dossiers = data.dossiers ?? {};
     order = Object.keys(dossiers).filter((id) => dossiers[id]);
   }
+  const orbitIds = new Set(EMPIRE_SEALS.map((s) => s.planetId));
   const seen = new Set();
   const out = [];
   for (const id of order) {
     if (!id || id === skip || seen.has(id)) continue;
+    if (!orbitIds.has(id)) continue;
     if (data.dossiers && !data.dossiers[id]) continue;
     seen.add(id);
     out.push(id);
@@ -351,6 +372,7 @@ export const PROGRESS_STORAGE_KEYS = [
   PLANETS_KEY,
   SEAL_ORDER_KEY,
   DESCRAMBLE_KEY,
+  ENTRY_RECOVERY_KEY,
 ];
 
 export function resetProgressSession() {
@@ -361,6 +383,7 @@ export function resetProgressSession() {
   planetsRef.value = null;
   sealOrderRef.value = null;
   descrambleRef.value = null;
+  entryRecoveryRef.value = null;
   sessionHull = null;
   sessionUnlock = null;
   sessionDraft = null;
@@ -368,6 +391,7 @@ export function resetProgressSession() {
   sessionPlanets = null;
   sessionSealOrder = null;
   sessionDescrambled = null;
+  sessionEntryRecovery = null;
 }
 
 /* ==========================================================================

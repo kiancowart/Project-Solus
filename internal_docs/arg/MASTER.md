@@ -81,7 +81,7 @@ Private Discord invite
          TERMINAL + STATUS open; Chart / Log sealed until INNER
     →  Chart dossiers (bind order) + Flight Log fragments (well words)
     →  Imperial 9-slot bind (optional depth)
-    →  Archives (sparse Ship Memory) + Guest Channel
+    →  Archives (offline Ship Memory) + Guest Channel
 ```
 
 Campaign and oneshot groups share that door, then branch at Guest:
@@ -152,7 +152,7 @@ Fill the nine wells **inward → outward**: planet + matching fragment word (HIV
 
 Correct bind plays the clearance animation (music out → banquet → music back as **Ascendancy**), unlocks Archives + Guest, and decrypts all Log chrome.
 
-Archives Ship Memory stays **sparse**: a few recovered digests open; searching sealed index terms shows a hit exists but the partition stays locked. Most private vault lore never appears here.
+Archives Ship Memory stays **offline** after Imperial Clearance: queries return `ERR`, meta reads `0/0 Entries Recovered · OFFLINE`, and the right pane shows the rebuff notice. No lore catalog is loaded.
 
 That is the full path from Discord invite to Imperial Clearance. Everything below is reference, ops, and author tooling.
 
@@ -532,7 +532,7 @@ Handshake complete → bonded. No handshake → unsecured. Guest Channel stays c
 5. Hub with STATUS; Log/Chart locked  
 6. `/outer` + `/inner`, click INNER bays  
 7. Optional: fragments / Imperial fail or success  
-8. Archives: recovered digests open after Imperial; sealed index hits stay locked  
+8. Archives: channel unlocks after Imperial but Ship Memory stays offline (ERR only)  
 
 ### Phase B
 
@@ -595,7 +595,7 @@ If an entry wants >200 words: split, or move to Archives / Guest. Imperial bind 
 | System Chart dossiers / Sturm / Chart puzzles | [`content/chart-content.js`](../../content/chart-content.js) — draft in `lore/Player Facing/Planets/` |
 | Pad, Whisper, Guest, boot, ambience | [`content/boot-content.js`](../../content/boot-content.js) |
 | Flight Log stories (+ `audio` paths) | `content/flight-log-entries.js` (live). Draft in Obsidian; promote manually — see `lore/Player Facing/Flight Log/README.md` |
-| Archives Ship Memory digests | `lore/Player Facing/Archives/` → `node scripts/build-lore-catalog.js` |
+| Archives Ship Memory (offline) | `src/archives.js` — drafts in `lore/Player Facing/Archives/` are not wired |
 | Radio freqs / eggs | `src/intercept.js` |
 | Broader world (private + promote rules) | Obsidian vault `lore/` · authoring contract: `lore/Player Facing/README.md` |
 

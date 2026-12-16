@@ -2415,7 +2415,8 @@ body.is-nav-locked .nav-item:not(.is-active) {
 .panel--terminal,
 .panel--flightlog,
 .panel--archives,
-.panel--imperial {
+.panel--imperial,
+.panel--guest {
   max-width: none;
   flex: 1;
   min-height: 0;
@@ -2603,8 +2604,18 @@ body.is-nav-locked .nav-item:not(.is-active) {
   fill: var(--phosphor);
 }
 
+/* Solved Nu Lunae: square sigil + name, same slot as Sturm's triangle. */
+.chart-svg__mystery.is-solved .chart-svg__mark {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--phosphor);
+  animation: sigil-pulse 3.8s ease-in-out infinite;
+}
+
 .chart-svg__body:hover .chart-svg__label,
-.chart-svg__sturm:hover .chart-svg__label {
+.chart-svg__sturm:hover .chart-svg__label,
+.chart-svg__mystery:hover .chart-svg__label,
+.chart-svg__mystery.is-selected .chart-svg__label {
   fill: var(--phosphor);
 }
 
@@ -3122,108 +3133,10 @@ body.is-nav-locked .nav-item:not(.is-active) {
   margin: auto;
   font-size: 0.58rem;
   letter-spacing: 0.18em;
+  line-height: 1.7;
   color: var(--phosphor-dim);
   text-align: center;
-}
-
-.adb-pane__title {
-  margin: 0 0 0.25rem;
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  color: var(--phosphor);
-  text-shadow: var(--glow-soft);
-}
-
-.adb-pane__path {
-  margin: 0 0 1rem;
-  font-size: 0.48rem;
-  letter-spacing: 0.08em;
-  color: var(--phosphor-dim);
-  word-break: break-all;
-}
-
-.adb-pane__pending {
-  margin: 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  color: var(--phosphor);
-  text-shadow: var(--glow-soft);
-  animation: stiff-block 0.14s steps(3, end);
-}
-
-.adb-pane__status {
-  margin: 0 0 0.45rem;
-  font-size: 0.48rem;
-  letter-spacing: 0.16em;
-  color: var(--phosphor);
-  text-shadow: var(--glow-soft);
-}
-
-.adb-pane__body {
-  margin-top: 0.35rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  overflow-y: auto;
-  min-height: 0;
-  flex: 1;
-}
-
-.adb-pane__text {
-  margin: 0;
-  font-size: 0.62rem;
-  line-height: 1.55;
-  letter-spacing: 0.04em;
-  color: var(--phosphor-dim);
-  white-space: pre-wrap;
-}
-
-.adb-pane__text strong {
-  color: var(--phosphor);
-  font-weight: 600;
-}
-
-.adb-hitlist {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin-top: 0.5rem;
-}
-
-.adb-hit {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  width: 100%;
-  padding: 0.4rem 0.45rem;
-  border: 1px solid var(--line);
-  background: #000;
-  color: var(--phosphor-dim);
-  font: inherit;
-  font-size: 0.58rem;
-  letter-spacing: 0.08em;
-  text-align: left;
-  cursor: pointer; --lattice-cursor: pointer;
-}
-
-.adb-hit:hover,
-.adb-hit:focus-visible {
-  border-color: var(--phosphor-dim);
-  color: var(--phosphor);
-  text-shadow: var(--glow-soft);
-}
-
-.adb-hit__title {
-  flex: 1;
-  min-width: 0;
-}
-
-.adb-hit__flag {
-  flex-shrink: 0;
-  font-size: 0.48rem;
-  letter-spacing: 0.14em;
-  color: var(--phosphor-dim);
+  white-space: pre-line;
 }
 
 @media (max-width: 720px) {
@@ -3685,6 +3598,16 @@ body.is-nav-locked .nav-item:not(.is-active) {
   text-shadow: none;
 }
 
+.flog-entry__title.is-scrambled {
+  color: var(--phosphor-dim);
+  letter-spacing: 0.12em;
+}
+
+.flog-entry.is-active .flog-entry__title.is-scrambled {
+  color: var(--phosphor-dim);
+  text-shadow: none;
+}
+
 .flog-entry__flag {
   grid-column: 2;
   grid-row: 1 / span 2;
@@ -3717,6 +3640,28 @@ body.is-nav-locked .nav-item:not(.is-active) {
   font-size: 0.58rem;
   letter-spacing: 0.18em;
   color: var(--phosphor-dim);
+}
+
+/* Locked-entry notice — centered in the reader, same voice as .adb__idle */
+.flog__recovery-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1.5rem;
+  overflow: auto;
+}
+
+.flog__recovery {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  line-height: 1.7;
+  color: var(--phosphor-dim);
+  text-align: center;
+  white-space: pre-line;
 }
 
 .flog-key {
@@ -7561,41 +7506,139 @@ body.is-tri-solo .channel-frame {
   color: var(--text-muted);
 }
 
-/* Guest Channel sub-panels */
+/* Imported Channel sub-panels */
 .guest-channel {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100%;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   box-sizing: border-box;
-  padding: 1.5rem;
+  /* Margins around the centered text / code boxes */
+  padding: 1.75rem 1.5rem 1.25rem;
+}
+
+/* LUX MORI only — locked: code only; unlocked: copy box only. Never both. */
+#guest-lux-mori:not(.is-unlocked) .guest-channel__copy {
+  display: none !important;
+}
+
+#guest-lux-mori.is-unlocked .guest-channel__gate {
+  display: none !important;
+}
+
+/* Centered text box; body copy inside is left-aligned and wraps. */
+.guest-channel__copy.crt-scroll {
+  flex: 0 1 auto;
+  width: min(40rem, 100%);
+  max-height: 100%;
+  min-height: 0;
+  align-self: center;
 }
 
 .guest-channel__message {
   margin: 0;
-  font-size: 0.85rem;
+  padding: 0 0.55rem 0.35rem 0;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.guest-channel__noise {
-  margin: 0;
-  max-width: 26rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  letter-spacing: 0.08em;
   line-height: 1.55;
-  letter-spacing: 0.12em;
-  color: var(--phosphor-dim);
-  text-align: center;
+  color: var(--text-muted);
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
 
-.guest-channel--corrupt .guest-channel__noise {
-  color: var(--phosphor-dim);
-  text-shadow: none;
+.guest-channel__gate {
+  position: relative;
+  width: min(26rem, 100%);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.guest-channel__gate.is-denied {
+  animation: gate-deny 0.35s steps(3, end);
+}
+
+.guest-channel__status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.45rem);
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: var(--phosphor);
+  text-shadow: var(--glow);
+  pointer-events: none;
+}
+
+.guest-channel__status:empty {
+  visibility: hidden;
+}
+
+.guest-channel__code-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.guest-channel__pass {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  text-align: center;
+  text-transform: uppercase;
+  box-sizing: border-box;
+}
+
+.guest-channel__commit {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  margin: 0;
+  padding: 0 0.7rem;
+  border: 1px solid var(--phosphor);
+  background: transparent;
+  color: var(--phosphor);
+  cursor: pointer;
+  --lattice-cursor: pointer;
+  line-height: 1;
+}
+
+.guest-channel__commit:hover,
+.guest-channel__commit:focus-visible {
+  background: rgba(255, 47, 24, 0.1);
+  outline: none;
+}
+
+.guest-channel__commit:disabled {
+  opacity: 0.45;
+  cursor: default;
+  --lattice-cursor: default;
+}
+
+.guest-channel__commit .gate__check {
+  width: 0.85rem;
+  height: 0.65rem;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-channel__gate.is-denied {
+    animation: none;
+    transform: none;
+  }
 }
 
 /* Guest Channel roster (legacy — future campaign cards) */

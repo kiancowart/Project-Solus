@@ -14,7 +14,8 @@
  *   stellar bay → Chart channel    personal bay → Flight Log channel
  *
  * CONSOLE COMMANDS (handleCommand) — copy/answers in FTH_HUB / PUZZLE_*
- *   /help /outer /inner /landing /fragment /echo /translate /passage
+ *   /help /outer /inner /landing /translate
+ *   /translate — motto + Morse lexicon, and hex string ↔ ASCII
  *   Plain "celeste" (no slash) prints FTH_HUB.celeste
  *
  * WHERE TO EDIT
@@ -33,20 +34,19 @@ import {
   OUTER_STATIONS,
   DAMAGE_EPOCH,
   FTH_HUB,
-  IMPERIAL_SLOTS,
   EMPIRE_BLOOD_PHRASE,
   empireBloodPhraseHex,
+  decodeHexString,
+  encodeUtf8Hex,
   PARTNER_MORSE,
   normalizeMorseCode,
   decodeMorseLetters,
   morseCodesMatch,
 } from "../content/arg-path.js";
-import { getIkephPassageLines } from "../content/chart-content.js";
 import {
   getHullProgress,
   setHullProgress,
   setChannelUnlock,
-  isPlanetCleared,
   hasSeenDescramble,
   markDescrambleSeen,
 } from "./progress.js";
@@ -631,28 +631,8 @@ export function initFthConsole() {
       return;
     }
 
-    if (verb === "passage") {
-      /* Ikeph Chart hint — blood verse in order (getIkephPassageLines). */
-      push("PASSAGE // EMPRESS REWARD VERSE", "fth-console__line--sys");
-      getIkephPassageLines().forEach((line) =>
-        push(line, "fth-console__line--sys")
-      );
-      return;
-    }
-
-    if (verb === "echo") {
-      /* Replay damage order (needs INNER). Hint for Heixin volume 760. */
-      if (!prog.inner) {
-        push(FTH_HUB.echoNeedInner, "fth-console__line--err");
-        audio.play("deny");
-        return;
-      }
-      FTH_HUB.echoOk.split("\n").forEach((line) => push(line, "fth-console__line--sys"));
-      return;
-    }
-
     if (verb === "translate" || verb === "xlat") {
-      /* Blood phrase (EN/AR/hex) or partner Morse ↔ English. */
+      /* Motto and partner Morse first; any other hex dump or ASCII text after. */
       const payload = args.join(" ").trim();
       if (!payload) {
         FTH_HUB.translateUsage.split("\n").forEach((line) => push(line, "fth-console__line--sys"));
@@ -715,46 +695,30 @@ export function initFthConsole() {
       else if (payload.replace(/\s+/g, "") === ar.replace(/\s+/g, "")) hit = "ar";
       else if (inHex === hex) hit = "hex";
 
-      if (!hit) {
-        FTH_HUB.translateMiss.split("\n").forEach((line) => push(line, "fth-console__line--err"));
-        audio.play("deny");
+      if (hit) {
+        push("TRANSLATE // PARTIAL HIT — BOUND CORPUS ROW", "fth-console__line--ok");
+        push(`EN // ${en}`, "fth-console__line--sys");
+        push(`AR-LATN // ${arLatn}`, "fth-console__line--sys");
+        push(`HEX // ${hex}`, "fth-console__line--sys");
         return;
       }
 
-      push("TRANSLATE // PARTIAL HIT — BOUND CORPUS ROW", "fth-console__line--ok");
-      push(`EN // ${en}`, "fth-console__line--sys");
-      push(`AR-LATN // ${arLatn}`, "fth-console__line--sys");
-      push(`HEX // ${hex}`, "fth-console__line--sys");
-      return;
-    }
-
-    if (verb === "fragment") {
-      /* Confirm a claimed fragment for a world (needs fragment already in tray). */
-      const planetArg = String(args[0] ?? "")
-        .trim()
-        .toLowerCase();
-      if (!planetArg) {
-        push(FTH_HUB.volumeUsage, "fth-console__line--sys");
+      /* Any other hex dump → ASCII. Any other text → uppercase hex. */
+      const decoded = decodeHexString(payload);
+      if (decoded?.ok) {
+        push(FTH_HUB.translateHexOk, "fth-console__line--ok");
+        push(decoded.text, "fth-console__line--sys");
         return;
       }
-      const slot = IMPERIAL_SLOTS.find(
-        (s) =>
-          s.planetId === planetArg ||
-          s.planetName.toLowerCase() === planetArg
-      );
-      if (!slot) {
-        push("ERR — UNKNOWN WORLD INDEX", "fth-console__line--err");
-        return;
-      }
-      if (!isPlanetCleared(slot.planetId)) {
-        push(FTH_HUB.volumeSealed, "fth-console__line--err");
+      if (decoded && decoded.ok === false) {
+        FTH_HUB.translateHexFail.split("\n").forEach((line) =>
+          push(line, "fth-console__line--err")
+        );
         audio.play("deny");
         return;
       }
-      push(
-        `FRAGMENT // ${slot.planetName.toUpperCase()} · CLEAR · ${slot.fragment} LOGGED`,
-        "fth-console__line--ok"
-      );
+      push(FTH_HUB.translateAsciiOk, "fth-console__line--ok");
+      push(encodeUtf8Hex(payload), "fth-console__line--sys");
       return;
     }
 

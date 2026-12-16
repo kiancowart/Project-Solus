@@ -15,10 +15,19 @@
  * AUDIO
  *   Optional entry.audio path (Heixin Morse clip). Player UI is in the reader.
  *
+ * ENTRY RECOVERY
+ *   Some rows stay locked until a recovery fragment is clicked in another
+ *   entry. Locked titles are scrambled. Clicking a locked row shows
+ *   FLIGHT_LOG_UI.recoveryLock, centered in this reader.
+ *   Which token opens which rows, and where the token sits, is edited in
+ *   content/flight-log-entries.js (ENTRY_RECOVERY_FRAGMENTS).
+ *   Collecting a recovery fragment plays the Chart puzzle-clear sting
+ *   and does not claim an Imperial seal.
+ *
  * WHERE TO EDIT
- *   Story text, dates, fragments, audio paths → content/flight-log-entries.js
+ *   Story text, dates, fragment words, audio, locks → content/flight-log-entries.js
  *   Draft desk (manual promote) → lore/Player Facing/Flight Log/
- *   Fragment words themselves → EMPIRE_SEALS.fragment in content/arg-path.js
+ *   Fragment words: fragEntry({ word: "..." }) — synced onto EMPIRE_SEALS at boot
  * =============================================================================
  */
 
@@ -30,6 +39,8 @@ import { applyClearanceUI } from "./clearance.js";
 import {
   getRecoveredFragments,
   markFragmentRecovered,
+  getRecoveredEntryFragments,
+  markEntryFragmentRecovered,
   isDossierUnlocked,
   hasSeenDescramble,
   markDescrambleSeen,
@@ -64,6 +75,67 @@ export function initFlightLog() {
   let entryAudioRaf = 0;
   /** While set, paint fragments as scrambled so descramble has something to reveal */
   let pendingDescrambleId = null;
+  /** Entry id whose lock notice is showing in the reader (body stays hidden). */
+  let lockViewId = null;
+  /** Entry ids whose titles should animate from scramble → clear on the next paint. */
+  const pendingTitleDescramble = new Set();
+
+  const recoveryFragments = Array.isArray(FLIGHT_LOG.recoveryFragments)
+    ? FLIGHT_LOG.recoveryFragments
+    : [];
+  const recoveryById = new Map(recoveryFragments.map((fragment) => [fragment.id, fragment]));
+  const recoveryLockTemplate =
+    FLIGHT_LOG.recoveryLock ??
+    "ENTRY RECOVERY FRAGMENT REQUIRED\nFRAGMENT FOUND IN {entry}";
+
+  const titleScrambleSeed = (id) => {
+    const src = String(id ?? "");
+    let hash = 0;
+    for (let i = 0; i < src.length; i++) hash = (hash * 33 + src.charCodeAt(i)) >>> 0;
+    return (hash % 89) + 1;
+  };
+
+  const isEntryLocked = (entry) => {
+    if (!entry?.id) return false;
+    const collected = getRecoveredEntryFragments();
+    return recoveryFragments.some(
+      (fragment) => fragment.unlocks.includes(entry.id) && !collected.has(fragment.id)
+    );
+  };
+
+  /*
+   * Lines before the first {entry} show once. From that line down, the
+   * block repeats once per holding entry that still has an uncollected fragment.
+   */
+  const fillRecoveryTemplate = (template, titles) => {
+    const text = String(template ?? "").replace(/\r\n/g, "\n");
+    const names = titles.length ? titles : ["UNKNOWN ENTRY"];
+    if (!text.includes("{entry}")) return text;
+    const lines = text.split("\n");
+    const firstWith = lines.findIndex((line) => line.includes("{entry}"));
+    if (firstWith < 0) return text;
+    const head = lines.slice(0, firstWith).join("\n");
+    const tail = lines.slice(firstWith).join("\n");
+    const repeated = names.map((name) => tail.replaceAll("{entry}", name));
+    return [head, ...repeated].filter((part) => part !== "").join("\n");
+  };
+
+  const formatRecoveryLock = (entry) => {
+    const collected = getRecoveredEntryFragments();
+    const missing = recoveryFragments.filter(
+      (fragment) => fragment.unlocks.includes(entry.id) && !collected.has(fragment.id)
+    );
+    const titles = [];
+    const seen = new Set();
+    for (const fragment of missing) {
+      const host = entries.find((item) => item.id === fragment.foundIn);
+      const title = host?.title ?? fragment.foundIn ?? "UNKNOWN ENTRY";
+      if (seen.has(title)) continue;
+      seen.add(title);
+      titles.push(title);
+    }
+    return fillRecoveryTemplate(recoveryLockTemplate, titles);
+  };
 
   const flogDescrambleId = (entryId) => `flog:${entryId}`;
   const sawFlogDescramble = (entryId) =>
@@ -173,9 +245,12 @@ export function initFlightLog() {
     syncUi();
   };
 
-  const knownFragments = new Set(
-    IMPERIAL_SLOTS.map((s) => String(s.fragment).toUpperCase())
-  );
+  const knownFragments = new Set([
+    ...IMPERIAL_SLOTS.map((s) => String(s.fragment).toUpperCase()),
+    ...FLIGHT_LOG.entries
+      .map((e) => String(e.fragment ?? "").toUpperCase())
+      .filter(Boolean),
+  ]);
 
   const escapeHtml = (s) =>
     String(s ?? "")
@@ -213,9 +288,46 @@ export function initFlightLog() {
   const needsScramble = (entry) =>
     Boolean(entry?.fragment) && Boolean(entry?.planetId) && !planetUnlocked(entry);
 
-  /** [[HIVE]] in the body → clickable fragment. Strip brackets for search. */
+  /* Zero-width payload so page measure sees `word` and the click still knows the id. */
+  const encodeRecoveryToken = (word, id) => {
+    let bits = "";
+    const payload = String(id);
+    for (let i = 0; i < payload.length; i++) {
+      const code = payload.charCodeAt(i) & 127;
+      for (let bit = 6; bit >= 0; bit--) {
+        bits += (code >> bit) & 1 ? "\u200d" : "\u200c";
+      }
+    }
+    return `${word}\u2060${bits}\u2060`;
+  };
+
+  const decodeRecoveryId = (bits) => {
+    if (!bits || bits.length % 7 !== 0) return "";
+    let id = "";
+    for (let i = 0; i < bits.length; i += 7) {
+      let code = 0;
+      for (let bit = 0; bit < 7; bit++) {
+        code = (code << 1) | (bits[i + bit] === "\u200d" ? 1 : 0);
+      }
+      id += String.fromCharCode(code);
+    }
+    return id;
+  };
+
+  const recoveryTokenRe = () =>
+    /([A-Za-z0-9\-]+)\u2060([\u200c\u200d]+)\u2060/g;
+
+  const expandRecoveryMarkers = (text) =>
+    String(text ?? "").replace(/\[\[RECOVERY:([A-Za-z0-9_-]+)\]\]/g, (_, id) => {
+      const spec = recoveryById.get(id);
+      return spec ? encodeRecoveryToken(spec.word, spec.id) : "";
+    });
+
+  /** [[HIVE]] → word. [[RECOVERY:id]] → word plus a hidden id for the click. */
   const plainBody = (text) =>
-    String(text ?? "").replace(/\[\[([A-Za-z0-9\-]+)\]\]/g, "$1");
+    expandRecoveryMarkers(text).replace(/\[\[([A-Za-z0-9\-]+)\]\]/g, "$1");
+
+  const searchBody = (text) => plainBody(text).replace(recoveryTokenRe(), "$1");
 
   const claimFragment = (frag) => {
     const id = String(frag ?? "")
@@ -232,12 +344,50 @@ export function initFlightLog() {
     paintList();
   };
 
+  /* Chart planet-puzzle clear sting. Does not claim an Imperial seal. */
+  const claimRecovery = (id) => {
+    const spec = recoveryById.get(String(id ?? "").trim());
+    if (!spec) return;
+    if (getRecoveredEntryFragments().has(spec.id)) return;
+    markEntryFragmentRecovered(spec.id);
+    audio.play("unlock");
+    for (const entryId of spec.unlocks) {
+      const entry = entries.find((item) => item.id === entryId);
+      if (entry && !isEntryLocked(entry)) pendingTitleDescramble.add(entryId);
+    }
+    const openingId = lockViewId;
+    const opening = openingId
+      ? entries.find((item) => item.id === openingId && !isEntryLocked(item))
+      : null;
+    if (activeEntry) paintPage();
+    paintList();
+    if (opening) {
+      lockViewId = null;
+      void openEntry(opening);
+    }
+  };
+
+  const recoveryButtonHtml = (id, word) => {
+    const collected = getRecoveredEntryFragments().has(id);
+    const cls = [
+      "flog-inline-frag",
+      "flog-recovery-frag",
+      collected ? "is-claimed" : "is-boxed",
+    ].join(" ");
+    return `<button type="button" class="${cls}" data-recovery-frag="${escapeHtml(id)}" aria-pressed="${collected ? "true" : "false"}">${escapeHtml(word)}</button>`;
+  };
+
   /** Paint column HTML — fragment words become boxed/claimed buttons. */
   const colHtml = (text, entry) => {
+    const held = [];
+    const shielded = String(text ?? "").replace(recoveryTokenRe(), (_match, word, bits) => {
+      held.push({ word, id: decodeRecoveryId(bits) });
+      return `\u0001${held.length - 1}\u0001`;
+    });
     const scrambled =
       needsScramble(entry) ||
       (pendingDescrambleId != null && pendingDescrambleId === entry?.id);
-    let html = escapeHtml(scrambleUnclearedPlanetNames(text));
+    let html = escapeHtml(scrambleUnclearedPlanetNames(shielded));
     // Wrap known fragment tokens (whole words)
     for (const id of knownFragments) {
       const re = new RegExp(`\\b(${id})\\b`, "gi");
@@ -255,6 +405,12 @@ export function initFlightLog() {
         return `<button type="button" class="${cls}" data-inline-frag="${up}" aria-pressed="${claimed ? "true" : "false"}">${display}</button>`;
       });
     }
+    html = html.replace(/\u0001(\d+)\u0001/g, (_match, index) => {
+      const item = held[Number(index)];
+      if (!item?.id) return escapeHtml(item?.word ?? "");
+      const spec = recoveryById.get(item.id);
+      return recoveryButtonHtml(item.id, spec?.word ?? item.word);
+    });
     return html.replace(/\n/g, "<br />");
   };
 
@@ -265,6 +421,14 @@ export function initFlightLog() {
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         claimFragment(btn.dataset.inlineFrag);
+      });
+    });
+    reader.querySelectorAll("[data-recovery-frag]").forEach((btn) => {
+      if (btn.dataset.bound === "1") return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        claimRecovery(btn.dataset.recoveryFrag);
       });
     });
   };
@@ -380,9 +544,22 @@ export function initFlightLog() {
     paintPage();
   };
 
+  const showRecoveryLock = (entry) => {
+    stopEntryAudio();
+    activeEntry = null;
+    pages = [];
+    pageIndex = 0;
+    lockViewId = entry.id;
+    reader.innerHTML = `
+      <div class="flog__recovery-frame">
+        <p class="flog__recovery">${escapeHtml(formatRecoveryLock(entry))}</p>
+      </div>`;
+  };
+
   const showIdle = () => {
     stopEntryAudio();
     activeEntry = null;
+    lockViewId = null;
     pages = [];
     pageIndex = 0;
     selectedBtn?.classList.remove("is-active");
@@ -395,6 +572,7 @@ export function initFlightLog() {
 
   const openEntry = async (entry, { replayDescramble = true } = {}) => {
     stopEntryAudio();
+    lockViewId = null;
     activeEntry = entry;
     pageIndex = 0;
     const scramble = needsScramble(entry);
@@ -514,15 +692,16 @@ export function initFlightLog() {
     const visible = !q
       ? entries
       : entries.filter((e) => {
+          const locked = isEntryLocked(e);
           const hay = [
-            e.title,
+            locked ? "" : e.title,
             e.date,
-            e.planetId,
+            locked ? "" : e.planetId,
             e.location,
-            planetMetaClear(e),
-            e.body,
-            e.fragment,
-            e.keyword,
+            locked ? "" : planetMetaClear(e),
+            locked ? "" : searchBody(e.body),
+            locked ? "" : e.fragment,
+            locked ? "" : e.keyword,
           ]
             .filter(Boolean)
             .join(" ")
@@ -538,6 +717,13 @@ export function initFlightLog() {
       btn.type = "button";
       btn.className = "flog-entry";
       btn.dataset.entryId = entry.id;
+      const locked = isEntryLocked(entry);
+      const animateTitle = pendingTitleDescramble.has(entry.id) && !locked;
+      const titleScrambled = locked || animateTitle;
+      if (locked) btn.classList.add("is-locked");
+      const titleText = titleScrambled
+        ? scrambleText(entry.title, titleScrambleSeed(entry.id))
+        : entry.title;
       const scramble = needsScramble(entry);
       const hasFrag = Boolean(entry.fragment);
       const metaClear = planetMetaClear(entry);
@@ -557,13 +743,13 @@ export function initFlightLog() {
         .filter(Boolean)
         .join(" ");
       btn.innerHTML = `
-        <span class="flog-entry__title">${escapeHtml(entry.title)}</span>
+        <span class="flog-entry__title${titleScrambled ? " is-scrambled" : ""}">${escapeHtml(titleText)}</span>
         <span class="flog-entry__date">${escapeHtml(entry.date)}</span>
         <span class="flog-entry__loc">
           <span class="flog-entry__loc-label">LOC</span>
           <span class="flog-entry__planet${planetCls ? ` ${planetCls}` : ""}">${locationInnerHtml(meta, { scrambled: showScrambled, hasFragment: hasFrag })}</span>
         </span>`;
-      if (activeEntry?.id === entry.id) {
+      if (activeEntry?.id === entry.id || lockViewId === entry.id) {
         btn.classList.add("is-active");
         selectedBtn = btn;
       }
@@ -572,6 +758,10 @@ export function initFlightLog() {
         selectedBtn = btn;
         btn.classList.add("is-active");
         audio.play("journalSelect");
+        if (isEntryLocked(entry)) {
+          showRecoveryLock(entry);
+          return;
+        }
         void openEntry(entry);
       });
       host.appendChild(btn);
@@ -595,6 +785,20 @@ export function initFlightLog() {
         planetEl.classList.add("is-frag-clear", "is-clear");
         planetEl.innerHTML = `<strong>${escapeHtml(item.clear)}</strong>`;
       });
+    }
+
+    const queuedTitles = [...pendingTitleDescramble];
+    pendingTitleDescramble.clear();
+    for (const entryId of queuedTitles) {
+      const titleEl = host.querySelector(
+        `[data-entry-id="${CSS.escape(entryId)}"] .flog-entry__title`
+      );
+      if (!titleEl) {
+        pendingTitleDescramble.add(entryId);
+        continue;
+      }
+      const clear = entries.find((item) => item.id === entryId)?.title ?? "";
+      void descrambleText(titleEl, clear);
     }
 
     if (journalCountEl) {
@@ -658,6 +862,15 @@ export function initFlightLog() {
     paintList();
     if (activeEntry) {
       const fresh = entries.find((e) => e.id === activeEntry.id) ?? activeEntry;
+      void openEntry(fresh, { replayDescramble: true });
+      return;
+    }
+    if (!lockViewId) return;
+    const fresh = entries.find((e) => e.id === lockViewId);
+    if (!fresh) return;
+    if (isEntryLocked(fresh)) showRecoveryLock(fresh);
+    else {
+      lockViewId = null;
       void openEntry(fresh, { replayDescramble: true });
     }
   };

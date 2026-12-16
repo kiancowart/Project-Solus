@@ -217,8 +217,7 @@
          SCREEN: BOOT — Lattice OS resuscitation sequence
          Edit copy / code in: content/boot-content.js
          Flight Log stories: content/flight-log-entries.js (audio under assets/audio/voice/flight-log/)
-         Archives rebuild: node scripts/build-lore-catalog.js
-         (build-flight-log.js is a stub — do not run it)
+         Archives: offline shell (src/archives.js) — no lore catalog
          Sequence: clearance keypad → log → logo → hub
          ===================================================================== -->
     <section id="boot" class="screen screen--boot" hidden aria-label="System boot">
@@ -473,7 +472,7 @@
                   aria-controls="nav-guest-list"
                   data-sfx="dropdownToggle"
                 >
-                  GUEST CHANNEL
+                  IMPORTED CHANNELS
                   <span class="nav-item__caret" aria-hidden="true">▼</span>
                 </button>
                 <div class="nav-group__sub" id="nav-guest-list" hidden>
@@ -481,19 +480,19 @@
                     type="button"
                     class="nav-item nav-item--sub"
                     data-panel="guest-campaign-1"
-                    data-channel-title="EXTERNAL // CAMPAIGN 1"
+                    data-channel-title="EXTERNAL // LUX MORI"
                     data-sfx="select"
                   >
-                    CAMPAIGN 1
+                    LUX MORI
                   </button>
                   <button
                     type="button"
                     class="nav-item nav-item--sub"
                     data-panel="guest-corrupt"
-                    data-channel-title="EXTERNAL // CORRUPT SIGNAL"
+                    data-channel-title="EXTERNAL // 4357555a48455245"
                     data-sfx="select"
                   >
-                    <span class="nav-item__corrupt">▓█░4F2·92A</span>
+                    4357555a48455245
                   </button>
                 </div>
               </div>
@@ -1105,7 +1104,7 @@
                 <header class="adb__head">
                   <div class="adb__titles">
                     <p class="adb__label">SHIP MEMORY · RECOVERED INDEX</p>
-                    <p class="adb__meta" id="adb-meta">0 RECORDS</p>
+                    <p class="adb__meta" id="adb-meta">0/0 Entries Recovered · OFFLINE</p>
                   </div>
                 </header>
                 <div class="adb__main">
@@ -1134,7 +1133,8 @@
                   </aside>
                   <div class="adb__pane-scroll crt-scroll">
                     <section class="adb__pane crt-scroll__host" id="adb-pane" aria-live="polite">
-                      <p class="adb__idle">AWAITING SEARCH</p>
+                      <p class="adb__idle">ALL SEARCH QUERIES WILL BE REBUFFED
+ARCHIVAL MEMORY MAY TAKE LONGER TO REPAIR</p>
                     </section>
                     <aside class="crt-rail crt-scroll__rail" aria-hidden="true" hidden>
                       <div class="crt-rail__fill"></div>
@@ -1276,7 +1276,7 @@
 
 
           <!-- =============================================================
-               CHANNEL AUX — GUEST SUB-CHANNELS
+               CHANNEL AUX — IMPORTED SUB-CHANNELS
                ============================================================= -->
           <article
             class="panel panel--guest"
@@ -1285,8 +1285,61 @@
             hidden
           >
             <div class="panel__body">
-              <div class="guest-channel" aria-label="Campaign 1 channel">
-                <p class="guest-channel__message">We're waiting.</p>
+              <div class="guest-channel" id="guest-lux-mori" aria-label="Lux Mori channel">
+                <form
+                  class="guest-channel__gate chart-lock"
+                  id="guest-lux-mori-gate"
+                  autocomplete="off"
+                >
+                  <p
+                    class="guest-channel__status"
+                    id="guest-lux-mori-status"
+                    aria-live="polite"
+                  ></p>
+                  <div class="guest-channel__code-row">
+                    <label class="visually-hidden" for="guest-lux-mori-pass">
+                      Channel passphrase
+                    </label>
+                    <input
+                      class="chart-lock__input guest-channel__pass"
+                      id="guest-lux-mori-pass"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      aria-label="Channel passphrase"
+                    />
+                    <button
+                      type="submit"
+                      class="guest-channel__commit"
+                      aria-label="Commit"
+                    >
+                      <svg
+                        class="gate__check"
+                        viewBox="28 32 112 86"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <polyline
+                          points="38,69.5 71.5,103 127.5,47"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="14"
+                          stroke-linecap="square"
+                          stroke-linejoin="miter"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </form>
+                <div class="guest-channel__copy crt-scroll" id="guest-lux-mori-copy" hidden>
+                  <div
+                    class="guest-channel__message crt-scroll__host"
+                    id="guest-lux-mori-message"
+                  ></div>
+                  <aside class="crt-rail crt-scroll__rail" aria-hidden="true" hidden>
+                    <div class="crt-rail__fill"></div>
+                  </aside>
+                </div>
               </div>
             </div>
           </article>
@@ -1298,8 +1351,16 @@
             hidden
           >
             <div class="panel__body">
-              <div class="guest-channel guest-channel--corrupt" aria-label="Corrupt signal channel">
-                <p class="guest-channel__noise" id="guest-corrupt-display"></p>
+              <div class="guest-channel" aria-label="Imported hex channel">
+                <div class="guest-channel__copy crt-scroll">
+                  <div
+                    class="guest-channel__message crt-scroll__host"
+                    id="guest-hex-message"
+                  ></div>
+                  <aside class="crt-rail crt-scroll__rail" aria-hidden="true" hidden>
+                    <div class="crt-rail__fill"></div>
+                  </aside>
+                </div>
               </div>
             </div>
           </article>

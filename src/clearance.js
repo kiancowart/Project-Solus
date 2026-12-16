@@ -4,8 +4,8 @@
  * =============================================================================
  * WHAT THIS FILE DOES
  *   Remembers whether Imperial Clearance is granted, and paints the hub:
- *   locked nav items, partition-seal overlays, Guest Channel noise, and
- *   the Imperial triad's already-bound visual state.
+ *   locked nav items, partition-seal overlays, Imported Channel panels,
+ *   Imperial triad bound state, and offline Archives meta.
  *
  * FLAG STORAGE
  *   localStorage key / values come from CLEARANCE in content/boot-content.js
@@ -27,9 +27,11 @@
  * =============================================================================
  */
 
-import { CLEARANCE } from "../content/boot-content.js";
-import { LORE_CATALOG } from "../content/lore-catalog.js";
+import { CLEARANCE, IMPORTED_CHANNELS } from "../content/boot-content.js";
 import { isChannelUnlocked } from "./progress.js";
+import { paintArchivesMeta } from "./archives.js";
+import { audio } from "./audio.js";
+import { prefersReducedMotion, typeText } from "./motion.js";
 
 /* ==========================================================================
    IMPERIAL CLEARANCE — persistence (localStorage)
@@ -64,30 +66,214 @@ export function grantImperialClearance() {
 }
 
 /* ==========================================================================
-   GUEST CHANNEL — corrupt signal display
+   IMPORTED CHANNELS — Lux Mori gate + hex channel copy
    ========================================================================== */
 
-/** Glyph soup for the Guest "corrupt signal" sub-channel (visual only). */
-const GUEST_NOISE =
-  "ABCDEFGHJKLMNPQRSTUVWXYZ23456789abcdefghijkmnopqrstuvwxyz0123456789/·#▓░▒";
+/** In-memory only — refresh / new load always starts at the code box. */
+let luxMoriUnlocked = false;
 
-function makeCorruptNoise(len = 52) {
-  let out = "";
-  for (let i = 0; i < len; i++) {
-    if (i > 0 && i % 13 === 0) out += " ";
-    else out += GUEST_NOISE[Math.floor(Math.random() * GUEST_NOISE.length)];
+function normalizePassphrase(value) {
+  return String(value || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+}
+
+function isLuxMoriUnlocked() {
+  return luxMoriUnlocked;
+}
+
+function setLuxMoriUnlocked() {
+  luxMoriUnlocked = true;
+}
+
+/** Drop any leftover session flag from earlier builds. */
+function clearStaleLuxMoriStorage() {
+  try {
+    sessionStorage.removeItem("lattice.guest.luxMori");
+  } catch {
+    /* private mode */
   }
-  return out;
 }
 
-/** Paint a fresh corrupt string in the signal channel display. */
-export function refreshGuestCorruptDisplay() {
-  const el = document.getElementById("guest-corrupt-display");
-  if (el) el.textContent = makeCorruptNoise();
+function paintImportedChannelCopy() {
+  const lux = IMPORTED_CHANNELS?.luxMori;
+  const hex = IMPORTED_CHANNELS?.hex;
+  const luxMsg = document.getElementById("guest-lux-mori-message");
+  const hexMsg = document.getElementById("guest-hex-message");
+  // Lux Mori body is typed in on unlock — only paint if already unlocked.
+  if (luxMsg && lux?.message != null && isLuxMoriUnlocked()) {
+    luxMsg.textContent = lux.message;
+  }
+  if (hexMsg && hex?.message != null) hexMsg.textContent = hex.message;
 }
 
+/** Match number-pad DENIED flash duration (src/boot.js). */
+const LUX_MORI_DENY_MS = 700;
+
+let luxMoriRevealTimer = 0;
+let luxMoriRevealBusy = false;
+let luxMoriDenyTimer = 0;
+let luxMoriDenyLocked = false;
+
+function resetLuxMoriGateVisual() {
+  const root = document.getElementById("guest-lux-mori");
+  const gate = document.getElementById("guest-lux-mori-gate");
+  const copy = document.getElementById("guest-lux-mori-copy");
+  const message = document.getElementById("guest-lux-mori-message");
+  const status = document.getElementById("guest-lux-mori-status");
+  const commit = gate?.querySelector(".guest-channel__commit");
+  root?.classList.remove("is-unlocked");
+  if (gate) {
+    gate.hidden = false;
+    gate.classList.remove("is-purging", "is-denied", "is-shake");
+    gate.removeAttribute("aria-busy");
+  }
+  if (copy) copy.hidden = true;
+  if (message) message.textContent = "";
+  if (status) {
+    status.textContent = "";
+    status.className = "guest-channel__status";
+  }
+  if (commit) commit.disabled = false;
+}
+
+/** Purge the code box, then type the channel message (same typewriter as banners). */
+function revealLuxMoriChannel({ animate = false } = {}) {
+  const root = document.getElementById("guest-lux-mori");
+  const gate = document.getElementById("guest-lux-mori-gate");
+  const copy = document.getElementById("guest-lux-mori-copy");
+  const message = document.getElementById("guest-lux-mori-message");
+  const status = document.getElementById("guest-lux-mori-status");
+  const commit = gate?.querySelector(".guest-channel__commit");
+  if (!root || luxMoriRevealBusy) return;
+
+  const fullText = IMPORTED_CHANNELS?.luxMori?.message ?? "";
+
+  const showMessage = async (typeIn) => {
+    luxMoriRevealTimer = 0;
+    if (status) {
+      status.textContent = "";
+      status.className = "guest-channel__status";
+    }
+    if (gate) {
+      gate.hidden = true;
+      gate.classList.remove("is-purging", "is-denied", "is-shake");
+      gate.removeAttribute("aria-busy");
+    }
+    if (commit) commit.disabled = false;
+    if (copy) copy.hidden = false;
+    // Unlock class last so CSS never shows gate + message together.
+    root.classList.add("is-unlocked");
+    if (!message) {
+      luxMoriRevealBusy = false;
+      return;
+    }
+    if (typeIn && !prefersReducedMotion()) {
+      message.textContent = "";
+      await typeText(message, fullText);
+    } else {
+      message.textContent = fullText;
+    }
+    luxMoriRevealBusy = false;
+  };
+
+  if (animate && gate && !root.classList.contains("is-unlocked") && !prefersReducedMotion()) {
+    luxMoriRevealBusy = true;
+    luxMoriDenyLocked = false;
+    window.clearTimeout(luxMoriDenyTimer);
+    setLuxMoriUnlocked();
+    if (status) {
+      status.textContent = "";
+      status.className = "guest-channel__status";
+    }
+    if (commit) commit.disabled = true;
+    audio.play("unlock");
+    gate.classList.remove("is-denied", "is-shake");
+    gate.classList.add("is-purging");
+    gate.setAttribute("aria-busy", "true");
+    audio.playGlitchBurst({ count: 4, gapMs: 55 });
+    window.clearTimeout(luxMoriRevealTimer);
+    luxMoriRevealTimer = window.setTimeout(() => {
+      void showMessage(true);
+    }, 480);
+    return;
+  }
+
+  setLuxMoriUnlocked();
+  void showMessage(false);
+}
+
+/** Same DENIED shake + sting as the imperial number pad. */
+function denyLuxMoriGate() {
+  const gate = document.getElementById("guest-lux-mori-gate");
+  const input = document.getElementById("guest-lux-mori-pass");
+  const status = document.getElementById("guest-lux-mori-status");
+  if (!gate || luxMoriDenyLocked || luxMoriRevealBusy) return;
+
+  luxMoriDenyLocked = true;
+  if (input) input.value = "";
+  if (status) {
+    status.textContent = "DENIED";
+    status.className = "guest-channel__status guest-channel__status--deny";
+  }
+  gate.classList.remove("is-denied");
+  void gate.offsetWidth;
+  gate.classList.add("is-denied");
+  audio.play("deny");
+
+  window.clearTimeout(luxMoriDenyTimer);
+  luxMoriDenyTimer = window.setTimeout(() => {
+    if (status) {
+      status.textContent = "";
+      status.className = "guest-channel__status";
+    }
+    gate.classList.remove("is-denied");
+    luxMoriDenyLocked = false;
+    luxMoriDenyTimer = 0;
+  }, LUX_MORI_DENY_MS);
+}
+
+function wireLuxMoriGate() {
+  const form = document.getElementById("guest-lux-mori-gate");
+  const input = document.getElementById("guest-lux-mori-pass");
+  if (!form || !input || form.dataset.wired === "1") return;
+  form.dataset.wired = "1";
+
+  const expected = normalizePassphrase(IMPORTED_CHANNELS?.luxMori?.passphrase);
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (luxMoriRevealBusy || luxMoriDenyLocked || form.classList.contains("is-purging")) {
+      return;
+    }
+    const attempt = normalizePassphrase(input.value);
+    if (expected && attempt === expected) {
+      revealLuxMoriChannel({ animate: true });
+      return;
+    }
+    denyLuxMoriGate();
+  });
+}
+
+/** Keep LUX MORI on the code box until passphrase unlock this page load. */
+export function syncLuxMoriChannel() {
+  if (isLuxMoriUnlocked()) {
+    const root = document.getElementById("guest-lux-mori");
+    if (root && !root.classList.contains("is-unlocked")) {
+      revealLuxMoriChannel({ animate: false });
+    }
+    return;
+  }
+  resetLuxMoriGateVisual();
+}
+
+/** Paint Imported Channel copy and wire the Lux Mori passphrase gate. */
 export function initGuestChannel() {
-  refreshGuestCorruptDisplay();
+  clearStaleLuxMoriStorage();
+  paintImportedChannelCopy();
+  wireLuxMoriGate();
+  syncLuxMoriChannel();
 }
 
 /* ==========================================================================
@@ -103,8 +289,10 @@ export const CHANNEL_TITLES = {
   archives: "ARCHIVES // SHIP MEMORY",
   cartography: "CARTOGRAPHY // STELLAR CHART",
   diagnostics: "FIDELITY BUS // SIGNAL DIAGNOSTICS",
-  "guest-campaign-1": "EXTERNAL // CAMPAIGN 1",
-  "guest-corrupt": "EXTERNAL // CORRUPT SIGNAL",
+  "guest-campaign-1":
+    IMPORTED_CHANNELS?.luxMori?.title ?? "EXTERNAL // LUX MORI",
+  "guest-corrupt":
+    IMPORTED_CHANNELS?.hex?.title ?? "EXTERNAL // 4357555a48455245",
 };
 
 const LOCKED_UNTIL_IMPERIAL =
@@ -247,15 +435,5 @@ export function applyClearanceUI() {
     new CustomEvent("lattice:clearance", { detail: { imperial } })
   );
 
-  const meta = document.getElementById("adb-meta");
-  if (meta && LORE_CATALOG) {
-    const entries = LORE_CATALOG.entries ?? [];
-    const n = entries.length;
-    const r =
-      LORE_CATALOG.recoveredCount ??
-      entries.filter((e) => e.recovered).length;
-    meta.textContent = imperial
-      ? `${r}/${n} RECOVERED · ONLINE`
-      : `${n} PARTITION${n === 1 ? "" : "S"} · SEALED`;
-  }
+  paintArchivesMeta();
 }

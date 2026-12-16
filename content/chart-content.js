@@ -21,7 +21,8 @@
  *   chart-sturm__name        ← SYSTEM_CHART.sturm.name
  *   chart-sturm__meta        ← SYSTEM_CHART.sturm.meta   (subheader line)
  *   chart-sturm__blurb       ← SYSTEM_CHART.sturm.blurb  (body)
- *   chart__mystery           ← SYSTEM_CHART.mystery.readout
+ *   chart__mystery           ← SYSTEM_CHART.mystery.readout (before Imperial)
+ *   Nu Lunae pass key        ← CHART_PUZZLES["teavicta-mystery"].passKey
  *   chart-dossier__title     ← PLANET_DOSSIERS[id].title
  *   chart-dossier__slot      ← seal name (after Imperial bind — not edited here)
  *   chart-dossier__body      ← PLANET_DOSSIERS[id].facts
@@ -94,15 +95,24 @@ export const SYSTEM_CHART = {
       Sturm's unique environment is the result of events that took place when its parent planet went by an older name: <b>Zezura</b>. During the First Belt War, the Empire launched Holy Crusades in Zezurian Belt Orbit to claim contested territory. However, resistance from old Zezura resulted in this moon receiving its name: a place of great turbulence, a storm. This conflict impeded the Empire's efforts to terraform and claim the moon, but did not cease them entirely. When the First Belt War came to an end, Sturm was in turn abandoned, and all that was left there were the dregs of the Zezurian crusades. The moon is a residual, its population hailing from all over the system, and its environment a mixture produced by incomplete terraforming and great battles.`,
   },
 
-  /* ----- MOON — NU LUNAE / ENKIDU-1 (Teavicta ? mark) ----- */
+  /*
+   * MOON — NU LUNAE / ENKIDU-1 (Teavicta ? mark)
+   * Before Imperial clearance the ? readout is `readout`.
+   * After clearance, CHART_PUZZLES["teavicta-mystery"] asks for passKey.
+   * A correct key swaps the ? for solvedMark + solvedName (orbits like Sturm).
+   */
   mystery: {
     id: "teavicta-mystery",
     parent: "teavicta",
     offset: 18,
     angle: -72,
     mark: "?",
-    /** Full readout when the ? moon is selected */
-    readout: "NU LUNAE // ENKIDU-1 — DATA INACCESSIBLE",
+    /** Chart glyph once the pass key is accepted. */
+    solvedMark: "□",
+    /** Label that hangs beside the solved glyph. Also the dossier title. */
+    solvedName: "NU-LUNAE",
+    /** Full readout when the ? moon is selected, before Imperial clearance. */
+    readout: "NU LUNAE — DATA INACCESSIBLE // IC RECOVERY REQUIRED",
   },
 };
 
@@ -220,6 +230,16 @@ export const PLANET_DOSSIERS = {
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Enim nulla aliquet porttitor lacus luctus accumsan tortor posuere ac ut consequat semper viverra nam libero justo laoreet sit amet cursus.",
     sealWhy:
       "Sit amet dictum sit amet justo donec enim diam vulputate ut pharetra sit amet aliquam id diam maecenas ultricies mi eget mauris pharetra et ultrices neque Vengeance.",
+  },
+
+  /* ----- MOON — NU LUNAE (after the pass key; no wire globe) ----- */
+  "teavicta-mystery": {
+    title: SYSTEM_CHART.mystery.solvedName,
+    /** Text-only writeup — the chart does not spin a sphere above this one. */
+    globe: false,
+    meta: "M.O.S.",
+    facts:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.<br><br>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
   },
 };
 
@@ -358,12 +378,16 @@ export const CHART_PUZZLES = {
       "vol",
     ],
   },
-};
 
-/** Correct Ikeph reorder verse — used by STATUS /passage (hull.js). */
-export function getIkephPassageLines() {
-  const puzzle = CHART_PUZZLES.ikeph;
-  if (!puzzle?.answer?.length) return [];
-  const byId = Object.fromEntries((puzzle.lines ?? []).map((l) => [l.id, l.text]));
-  return puzzle.answer.map((id) => byId[id]).filter(Boolean);
-}
+  /* ----- MOON — NU LUNAE (Imperial clearance, then this pass key) ----- */
+  "teavicta-mystery": {
+    type: "text",
+    prompt: "CORRUPTION PURGE QUERY",
+    hint: "Pass key",
+    /**
+     * Nu Lunae pass key. Case does not matter, and a trailing comma is optional.
+     * Change this string to retarget the lock.
+     */
+    passKey: "Celeste",
+  },
+};

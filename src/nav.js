@@ -27,7 +27,7 @@ import { audio } from "./audio.js";
 import {
   CHANNEL_TITLES,
   hasImperialClearance,
-  refreshGuestCorruptDisplay,
+  syncLuxMoriChannel,
 } from "./clearance.js";
 import { MUSIC } from "../content/boot-content.js";
 import {
@@ -79,8 +79,12 @@ const CHROME_CLEAR = {
     title: "FIDELITY BUS // SIGNAL DIAGNOSTICS",
   },
   "guest-campaign-1": {
-    label: "CAMPAIGN 1",
-    title: "EXTERNAL // CAMPAIGN 1",
+    label: "LUX MORI",
+    title: "EXTERNAL // LUX MORI",
+  },
+  "guest-corrupt": {
+    label: "4357555a48455245",
+    title: "EXTERNAL // 4357555a48455245",
   },
 };
 
@@ -111,7 +115,7 @@ export function refreshChannelCorruption() {
 
   document.querySelectorAll(".nav-item[data-panel]").forEach((btn) => {
     const panelId = btn.dataset.panel;
-    if (!panelId || panelId === "guest-corrupt") return;
+    if (!panelId) return;
 
     ensureClearChrome(btn, panelId);
     const locked = btn.classList.contains("is-locked");
@@ -148,7 +152,7 @@ export function refreshChannelCorruption() {
   });
 
   document.querySelectorAll(".nav-group--guest .nav-item--toggle").forEach((btn) => {
-    if (!btn.dataset.clearLabel) btn.dataset.clearLabel = "GUEST CHANNEL";
+    if (!btn.dataset.clearLabel) btn.dataset.clearLabel = "IMPORTED CHANNELS";
     const locked = btn.classList.contains("is-locked");
     const clear = btn.dataset.clearLabel;
     const paintCaret = (label) => {
@@ -288,7 +292,7 @@ export function initNav() {
 
     audio.play("channelSwitch");
 
-    if (id === "guest-corrupt") refreshGuestCorruptDisplay();
+    if (id === "guest-campaign-1") syncLuxMoriChannel();
 
     window.dispatchEvent(
       new CustomEvent("lattice:channel", { detail: { panel: id } })
