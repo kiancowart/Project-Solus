@@ -10,7 +10,7 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="main.css?v=20261212x2" />
+    <link rel="stylesheet" href="main.css?v=20261217inner3" />
     <script src="src/handheld.js?v=20261212text"></script>
   </head>
   <body class="page-intercept">
@@ -854,26 +854,60 @@
                     </div>
                     <div class="hull-inner hull-inner--live crt-scroll" id="hull-inner-live" hidden>
                       <div class="hull-inner__scroll crt-scroll__host">
-                      <p class="hull-inner__title">INNER DIAGNOSTICS</p>
-                      <p class="hull-inner__code">STATUS // LIVE</p>
-                      <ul class="hull-inner__telemetry" aria-label="Inner partition telemetry">
-                        <li>PARTITION HASH · RESTORED</li>
-                        <li>DIAG BUS · ARMED</li>
-                        <li>CANOPY CHECKSUM · IKEPH VOL 215</li>
-                        <li>SIDEARM PLATE · KSP-512 · CODE 870</li>
-                        <li>BAY LATCHES · AWAITING OPERATOR</li>
-                      </ul>
-                      <div class="hull-inner__bays">
-                        <button type="button" class="hull-bay" data-bay="stellar" data-sfx="unlock">
-                          <p class="hull-bay__label">SYSTEM MAP RESTORATION</p>
-                          <p class="hull-bay__code">ORBIT INDEX · CHART PARTITION</p>
-                          <p class="hull-bay__hint">MANUAL SYSTEM MAP CORRUPTION PURGE</p>
-                        </button>
-                        <button type="button" class="hull-bay" data-bay="personal" data-sfx="unlock">
-                          <p class="hull-bay__label">FLIGHT LOG RESTORATION</p>
-                          <p class="hull-bay__code">JOURNAL INDEX · RECORD PARTITION</p>
-                          <p class="hull-bay__hint">MANUAL FLIGHT LOG CORRUPTION PURGE</p>
-                        </button>
+                      <div class="hull-restore">
+                        <div class="hull-restore__head">
+                          <p class="hull-inner__title">INTERNAL SYSTEM DIAGNOSTICS</p>
+                          <p class="hull-inner__code">STATUS // LIVE</p>
+                        </div>
+                        <div class="hull-restore__rule" aria-hidden="true"></div>
+                        <div class="hull-restore__grid">
+                          <div class="hull-bay" data-bay="stellar">
+                            <p class="hull-bay__label">SYSTEM MAP</p>
+                            <p class="hull-bay__code" data-bay-status>ORBIT INDEX - DATA RESTORATION REQUIRED</p>
+                            <p class="hull-bay__hint" data-bay-prompt>INPUT SYSTEM MAP RECOVERY KEY</p>
+                          </div>
+                          <form class="hull-key" data-bay-key="stellar" autocomplete="off">
+                            <label class="visually-hidden" for="hull-key-stellar">System map recovery key</label>
+                            <input
+                              class="hull-key__input"
+                              id="hull-key-stellar"
+                              type="text"
+                              autocomplete="off"
+                              spellcheck="false"
+                              autocapitalize="characters"
+                              maxlength="32"
+                              aria-label="System map recovery key"
+                            />
+                            <button type="submit" class="hull-key__commit" aria-label="Submit system map recovery key">
+                              <svg class="gate__check" viewBox="28 32 112 86" aria-hidden="true" focusable="false">
+                                <polyline points="38,69.5 71.5,103 127.5,47" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="square" stroke-linejoin="miter" />
+                              </svg>
+                            </button>
+                          </form>
+                          <div class="hull-bay" data-bay="personal">
+                            <p class="hull-bay__label">FLIGHT LOG</p>
+                            <p class="hull-bay__code" data-bay-status>JOURNAL INDEX - DATA RESTORATION REQUIRED</p>
+                            <p class="hull-bay__hint" data-bay-prompt>INPUT FLIGHT LOG RECOVERY KEY</p>
+                          </div>
+                          <form class="hull-key" data-bay-key="personal" autocomplete="off">
+                            <label class="visually-hidden" for="hull-key-personal">Flight log recovery key</label>
+                            <input
+                              class="hull-key__input"
+                              id="hull-key-personal"
+                              type="text"
+                              autocomplete="off"
+                              spellcheck="false"
+                              autocapitalize="characters"
+                              maxlength="32"
+                              aria-label="Flight log recovery key"
+                            />
+                            <button type="submit" class="hull-key__commit" aria-label="Submit flight log recovery key">
+                              <svg class="gate__check" viewBox="28 32 112 86" aria-hidden="true" focusable="false">
+                                <polyline points="38,69.5 71.5,103 127.5,47" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="square" stroke-linejoin="miter" />
+                              </svg>
+                            </button>
+                          </form>
+                        </div>
                       </div>
                       </div>
                       <aside class="crt-rail crt-scroll__rail" aria-hidden="true" hidden>
@@ -1378,6 +1412,6 @@ ARCHIVAL MEMORY MAY TAKE LONGER TO REPAIR</p>
     <!-- =====================================================================
          SCRIPTS
          ===================================================================== -->
-    <script src="src/main.js?v=20261212gate" type="module"></script>
+    <script src="src/main.js?v=20261217inner" type="module"></script>
   </body>
 </html>

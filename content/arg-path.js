@@ -213,28 +213,40 @@ export const PUZZLE_B = {
 };
 
 /* ---------------------------------------------------------------------------
-   INNER bays — click to unlock Chart / Flight Log
+   INNER bays — recovery key unlocks Chart / Flight Log
    --------------------------------------------------------------------------- */
 export const PUZZLE_C = {
   bay: "stellar",
+  key: "CARCOSA",
   successLine: "SYSTEM MAP BUS ONLINE — STELLAR CHART UNSEALED",
+  requiredLine: "ORBIT INDEX - DATA RESTORATION REQUIRED",
+  restoredLine: "ORBIT INDEX - DATA RESTORED",
 };
 
 export const PUZZLE_D = {
   bay: "personal",
+  key: "ALAGADDA",
   successLine: "FLIGHT LOG BUS ONLINE — PERSONAL RECORD UNSEALED",
+  requiredLine: "JOURNAL INDEX - DATA RESTORATION REQUIRED",
+  restoredLine: "JOURNAL INDEX - DATA RESTORED",
 };
 
 export const BAY_UNLOCKS = {
   stellar: {
     unlock: "cartography",
     hullFlag: "chartPuzzle",
+    key: PUZZLE_C.key,
     successLine: PUZZLE_C.successLine,
+    requiredLine: PUZZLE_C.requiredLine,
+    restoredLine: PUZZLE_C.restoredLine,
   },
   personal: {
     unlock: "flightlog",
     hullFlag: "logPuzzle",
+    key: PUZZLE_D.key,
     successLine: PUZZLE_D.successLine,
+    requiredLine: PUZZLE_D.requiredLine,
+    restoredLine: PUZZLE_D.restoredLine,
   },
 };
 

@@ -10,8 +10,8 @@
  * STATUS FLOW
  *   /outer  → ship id + khan id → optics flag → eye live; labels stay off
  *             until the operator presses the top-left eye button
- *   /inner  → damaged serials in damage order → inner flag → bays clickable
- *   stellar bay → Chart channel    personal bay → Flight Log channel
+ *   /inner  → damaged serials in damage order → inner flag → recovery keys
+ *   stellar key → Chart channel    personal key → Flight Log channel
  *
  * CONSOLE COMMANDS (handleCommand) — copy/answers in FTH_HUB / PUZZLE_*
  *   /help /outer /inner /landing /translate
@@ -327,23 +327,72 @@ export function initHullPlan() {
       if (!spec) return;
       const done = Boolean(prog[spec.hullFlag]);
       bay.classList.toggle("is-open", done);
-      bay.setAttribute("aria-pressed", done ? "true" : "false");
+      const status = bay.querySelector("[data-bay-status]");
+      const prompt = bay.querySelector("[data-bay-prompt]");
+      if (status && spec.requiredLine && spec.restoredLine) {
+        status.textContent = done ? spec.restoredLine : spec.requiredLine;
+      }
+      if (prompt) prompt.hidden = done;
+      const form = document.querySelector(
+        `.hull-key[data-bay-key="${id}"]`
+      );
+      if (!form) return;
+      form.classList.toggle("is-open", done);
+      const input = form.querySelector("input");
+      const commit = form.querySelector("button");
+      if (done) {
+        if (input) {
+          input.value = "";
+          input.disabled = true;
+        }
+        if (commit) commit.disabled = true;
+      } else if (form.dataset.denyLock !== "1") {
+        if (input) input.disabled = false;
+        if (commit) commit.disabled = false;
+      }
     });
   };
 
-  /* INNER bays (stellar / personal): first click unlocks Chart or Flight Log. */
-  document.querySelectorAll(".hull-bay[data-bay]").forEach((bay) => {
-    bay.addEventListener("click", () => {
+  /* INNER recovery keys. Wrong key: wipe + deny sting/shake. */
+  const BAY_DENY_MS = 700;
+  const denyBayKey = (form) => {
+    const input = form.querySelector("input");
+    if (form.dataset.denyLock === "1") return;
+    form.dataset.denyLock = "1";
+    if (input) input.value = "";
+    form.classList.remove("is-denied");
+    void form.offsetWidth;
+    form.classList.add("is-denied");
+    audio.play("deny");
+    window.setTimeout(() => {
+      form.classList.remove("is-denied");
+      delete form.dataset.denyLock;
+      if (!form.classList.contains("is-open")) input?.focus();
+    }, BAY_DENY_MS);
+  };
+
+  document.querySelectorAll(".hull-key[data-bay-key]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
       if (!getHullProgress().inner) return;
-      const id = bay.dataset.bay;
-      const spec = BAY_UNLOCKS[id];
-      if (!spec) return;
-      const prog = getHullProgress();
-      if (prog[spec.hullFlag]) return;
+      if (form.dataset.denyLock === "1" || form.classList.contains("is-open")) {
+        return;
+      }
+      const spec = BAY_UNLOCKS[form.dataset.bayKey];
+      const input = form.querySelector("input");
+      if (!spec || !input) return;
+      if (getHullProgress()[spec.hullFlag]) return;
+      const attempt = normalizeToken(input.value);
+      const expected = normalizeToken(spec.key);
+      if (!expected || attempt !== expected) {
+        denyBayKey(form);
+        return;
+      }
       setHullProgress({ [spec.hullFlag]: true });
       setChannelUnlock(spec.unlock, true);
       applyHullUI();
       applyClearanceUI();
+      audio.play("unlock");
     });
   });
 
