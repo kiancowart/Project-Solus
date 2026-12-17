@@ -388,7 +388,7 @@ export const EMPIRE_SEALS = [
     band: "veil",
     planetId: "qamor",
     planetName: "Qamor",
-    fragment: "HIVE",
+    fragment: "RUMOR",
   },
   {
     id: "erudition",

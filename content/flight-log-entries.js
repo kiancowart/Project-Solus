@@ -26,9 +26,12 @@
  * FILLER ENTRIES
  *   location string only — planetId: null, fragment: null.
  *
- * ENTRY RECOVERY (locks — not seal words)
+ * ENTRY RECOVERY (locks)
  *   ENTRY_RECOVERY_FRAGMENTS — which token unlocks which entries, and where.
  *   Put [[RECOVERY:id]] in the holding entry's body to place the token.
+ *   Set a recovery fragment's `word` to a seal word (fragEntry `word`) when
+ *   that fragment should do both: one click unlocks its entries and claims
+ *   the Imperial tray. A word that matches no seal only unlocks entries.
  *   FLIGHT_LOG_UI.recoveryLock — centered message when a locked row is clicked.
  *   See the block comment on ENTRY_RECOVERY_FRAGMENTS.
  *
@@ -109,9 +112,17 @@ export const FLIGHT_LOG_UI = {
 /* ---------------------------------------------------------------------------
    ENTRY RECOVERY FRAGMENTS — locks on the Flight Log index
    ---------------------------------------------------------------------------
-   These are NOT the nine Imperial seal words (fragEntry `word` / `fragment`).
    A recovery fragment is a clickable token hidden in one entry. Collecting it
-   unlocks one or more other entries. It does not go into the Imperial tray.
+   unlocks one or more other entries.
+
+   BOTH JOBS
+     Set `word` to the same string as a seal (fragEntry `word`) when this
+     fragment should also be the Imperial clearance word. One click then
+     unlocks `unlocks` and claims that seal for the tray. Clicking the
+     [[WORD]] seal does the same. RUMOR is set up this way: it opens entry
+     12 and it is Qamor's seal.
+     Use a different word when the token should only unlock entries. ASH
+     does that — it is not a seal.
 
    Edit the array below. Each object:
 
@@ -119,8 +130,8 @@ export const FLIGHT_LOG_UI = {
                Renaming id makes a collected fragment uncollected again.
                Wipe with ?cold=1 after renaming ids.
      word      The token the player sees and clicks. Uppercased when shown.
-               Letters, numbers, and "-" only. Do not reuse a seal word
-               (HIVE, BLANK, OATH, …) — those clicks claim the Imperial tray.
+               Letters, numbers, and "-" only. Match a seal word to make
+               this fragment unlock entries and fill the Imperial tray.
      foundIn   Entry id whose body holds this token.
      unlocks   Entry ids this fragment opens. Any length, including one.
                One fragment may unlock many entries.
@@ -148,7 +159,10 @@ export const FLIGHT_LOG_UI = {
    COLLECTING
      Clicking the token plays the Chart planet-puzzle clear sting, unscrambles
      every entry that fragment just opened, and lets those entries be read.
+     If `word` matches a seal, the same click also plays the Imperial claim
+     and puts that word in the tray.
      Progress is stored under lattice.entryRecovery (wiped by ?cold=1).
+     Seal claims are stored under lattice.fragments (also wiped by ?cold=1).
 
    The rows below are a working example:
      ash    in WAKE PROTOCOL opens MESS HALL RUMOR and SUPPLY SHORT
@@ -163,11 +177,12 @@ export const ENTRY_RECOVERY_FRAGMENTS = [
     foundIn: "flog-01",
     unlocks: ["flog-06", "flog-09"],
   },
-  /* The holder is itself locked. flog-12 has no fragment of its own. */
+  /* The holder is itself locked. flog-12 has no fragment of its own.
+     Same word as Qamor's seal, so this click also claims the Imperial tray. */
   {
     id: "rumor",
     word: "RUMOR",
-    foundIn: "flog-06", "flot-03"
+    foundIn: "flog-03",
     unlocks: ["flog-12"],
   },
 ];
@@ -198,7 +213,7 @@ export const FLIGHT_LOG_ENTRIES = [
     title: "FIRST INDUSTRY",
     date: "1541.04.19",
     planetId: "qamor",
-    word: "HIVE",
+    word: "RUMOR",
     body: (w) =>
       `Qamor never sleeps. Trains, flares, soft indexes under hard labor. The scrap this volume hides answers to [[${w}]].\n\nFusce nec tellus sed augue semper porta. Mauris massa. Vestibulum lacinia arcu eget nulla. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos.`,
   }),
@@ -246,7 +261,7 @@ export const FLIGHT_LOG_ENTRIES = [
     planetId: null,
     fragment: null,
     body:
-      "Someone claimed the Empress keeps nine seals like nine knives. Someone else laughed. I filed both under noise. The line I did not file: [[RECOVERY:rumor]].\n\nMauris ipsum. Nulla metus metus, ullamcorper vel, tincidunt sed, euismod in, nibh. Quisque volutpat condimentum velit. Class aptent taciti sociosqu ad litora torquent per conubia nostra.",
+      "Someone claimed the Empress keeps nine seals like nine knives. Someone else laughed. I filed both under noise. The line I did not file: boomer.\n\nMauris ipsum. Nulla metus metus, ullamcorper vel, tincidunt sed, euismod in, nibh. Quisque volutpat condimentum velit. Class aptent taciti sociosqu ad litora torquent per conubia nostra.",
   },
 
   /* ----- PLANET — DESHRET (fragment entry) ----- */
@@ -399,15 +414,6 @@ const RECOVERY_WORD_RE = /^[A-Z0-9-]+$/;
 /* Check the recovery table against entry ids and [[RECOVERY:id]] markers. */
 function normalizeRecoveryFragments(entries) {
   const entryIds = new Set(entries.map((e) => e.id));
-  const sealWords = new Set(
-    entries
-      .map((e) =>
-        String(e.fragment ?? "")
-          .trim()
-          .toUpperCase()
-      )
-      .filter(Boolean)
-  );
   const seenIds = new Set();
   const seenWords = new Map();
   const out = [];
@@ -457,11 +463,8 @@ function normalizeRecoveryFragments(entries) {
     } else {
       seenWords.set(word, id);
     }
-    if (sealWords.has(word)) {
-      console.warn(
-        `[flight-log] recovery word "${word}" matches a seal fragment. Use a different word so the two clicks stay separate.`
-      );
-    }
+    /* A recovery word may match a seal word. [[RECOVERY:id]] and [[WORD]]
+       stay different clicks, so overlap is valid and must not drop the row. */
     if (!entryIds.has(foundIn)) {
       console.warn(
         `[flight-log] recovery "${id}" foundIn "${foundIn}" is not an entry id`

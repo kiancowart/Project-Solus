@@ -21,8 +21,10 @@
  *   FLIGHT_LOG_UI.recoveryLock, centered in this reader.
  *   Which token opens which rows, and where the token sits, is edited in
  *   content/flight-log-entries.js (ENTRY_RECOVERY_FRAGMENTS).
- *   Collecting a recovery fragment plays the Chart puzzle-clear sting
- *   and does not claim an Imperial seal.
+ *   Collecting a recovery fragment plays the Chart puzzle-clear sting.
+ *   If its word matches a seal word, that one click also claims the Imperial
+ *   tray, and clicking the seal word also unlocks those entries. A recovery
+ *   word that matches no seal only unlocks entries.
  *
  * WHERE TO EDIT
  *   Story text, dates, fragment words, audio, locks → content/flight-log-entries.js
@@ -79,6 +81,12 @@ export function initFlightLog() {
   let lockViewId = null;
   /** Entry ids whose titles should animate from scramble → clear on the next paint. */
   const pendingTitleDescramble = new Set();
+  /**
+   * True while a claim is painting the index itself. The fragment event still
+   * updates the Imperial tray, but this panel must not repaint over the
+   * title descramble that paint is about to start.
+   */
+  let claimRefresh = false;
 
   const recoveryFragments = Array.isArray(FLIGHT_LOG.recoveryFragments)
     ? FLIGHT_LOG.recoveryFragments
@@ -329,42 +337,81 @@ export function initFlightLog() {
 
   const searchBody = (text) => plainBody(text).replace(recoveryTokenRe(), "$1");
 
-  const claimFragment = (frag) => {
-    const id = String(frag ?? "")
-      .trim()
-      .toUpperCase()
-      .replace(/[▽▼\s]+/g, "");
-    if (!id || !knownFragments.has(id)) return;
-    if (isFragInTray(id)) return;
-    markFragmentRecovered(id);
+  /** Tray claim. False when the word is not a seal or is already in the tray. */
+  const grantSeal = (word) => {
+    if (!word || !knownFragments.has(word)) return false;
+    if (isFragInTray(word)) return false;
+    markFragmentRecovered(word);
     audio.play("imperial");
-    window.dispatchEvent(new CustomEvent("lattice:fragments"));
-    applyClearanceUI();
-    if (activeEntry) void openEntry(activeEntry, { replayDescramble: false });
-    paintList();
+    return true;
   };
 
-  /* Chart planet-puzzle clear sting. Does not claim an Imperial seal. */
-  const claimRecovery = (id) => {
-    const spec = recoveryById.get(String(id ?? "").trim());
-    if (!spec) return;
-    if (getRecoveredEntryFragments().has(spec.id)) return;
+  /** Entry unlock. False when that recovery id is already collected. */
+  const grantRecovery = (spec) => {
+    if (!spec || getRecoveredEntryFragments().has(spec.id)) return false;
     markEntryFragmentRecovered(spec.id);
     audio.play("unlock");
     for (const entryId of spec.unlocks) {
       const entry = entries.find((item) => item.id === entryId);
       if (entry && !isEntryLocked(entry)) pendingTitleDescramble.add(entryId);
     }
-    const openingId = lockViewId;
-    const opening = openingId
-      ? entries.find((item) => item.id === openingId && !isEntryLocked(item))
-      : null;
-    if (activeEntry) paintPage();
-    paintList();
-    if (opening) {
-      lockViewId = null;
-      void openEntry(opening);
+    return true;
+  };
+
+  const refreshClaims = (sealed) => {
+    claimRefresh = true;
+    try {
+      if (sealed) {
+        window.dispatchEvent(new CustomEvent("lattice:fragments"));
+        applyClearanceUI();
+      }
+      const openingId = lockViewId;
+      const opening = openingId
+        ? entries.find((item) => item.id === openingId && !isEntryLocked(item))
+        : null;
+      if (activeEntry) {
+        if (sealed) void openEntry(activeEntry, { replayDescramble: false });
+        else paintPage();
+      }
+      paintList();
+      if (opening) {
+        lockViewId = null;
+        void openEntry(opening);
+      }
+    } finally {
+      claimRefresh = false;
     }
+  };
+
+  /**
+   * Seal click. When a recovery fragment uses this same word, also unlock
+   * the entries that fragment opens.
+   */
+  const claimFragment = (frag) => {
+    const id = String(frag ?? "")
+      .trim()
+      .toUpperCase()
+      .replace(/[▽▼\s]+/g, "");
+    if (!id || !knownFragments.has(id)) return;
+    const sealed = grantSeal(id);
+    let unlocked = false;
+    for (const spec of recoveryFragments) {
+      if (spec.word === id && grantRecovery(spec)) unlocked = true;
+    }
+    if (!sealed && !unlocked) return;
+    refreshClaims(sealed);
+  };
+
+  /**
+   * Recovery click. When this word is also a seal, also claim the Imperial tray.
+   */
+  const claimRecovery = (id) => {
+    const spec = recoveryById.get(String(id ?? "").trim());
+    if (!spec) return;
+    const unlocked = grantRecovery(spec);
+    const sealed = grantSeal(spec.word);
+    if (!unlocked && !sealed) return;
+    refreshClaims(sealed);
   };
 
   const recoveryButtonHtml = (id, word) => {
@@ -377,7 +424,11 @@ export function initFlightLog() {
     return `<button type="button" class="${cls}" data-recovery-frag="${escapeHtml(id)}" aria-pressed="${collected ? "true" : "false"}">${escapeHtml(word)}</button>`;
   };
 
-  /** Paint column HTML — fragment words become boxed/claimed buttons. */
+  /**
+   * Paint column HTML — fragment words become boxed/claimed buttons.
+   * Recovery tokens are lifted out before the seal-word pass so one marker
+   * stays one button. If that word is also a seal, the click handler claims both.
+   */
   const colHtml = (text, entry) => {
     const held = [];
     const shielded = String(text ?? "").replace(recoveryTokenRe(), (_match, word, bits) => {
@@ -878,6 +929,7 @@ export function initFlightLog() {
   initFlightLog.refreshAccess = refreshAccess;
 
   window.addEventListener("lattice:fragments", () => {
+    if (claimRefresh) return;
     if (activeEntry) paintPage();
     paintList();
   });
