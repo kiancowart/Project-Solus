@@ -209,7 +209,7 @@ export const FLIGHT_LOG_ENTRIES = [
 
   /* ----- PLANET — QAMOR (fragment entry) ----- */
   fragEntry({
-    id: "flog-03",
+    id: "flog-02",
     title: "FIRST INDUSTRY",
     date: "1541.04.19",
     planetId: "qamor",
@@ -220,7 +220,7 @@ export const FLIGHT_LOG_ENTRIES = [
 
     /* ----- MOON — STURM / planet UROS (fragment entry) ----- */
     fragEntry({
-      id: "flog-02",
+      id: "flog-03",
       title: "BELT STATIC",
       date: "1541.03.02",
       planetId: "uros",
