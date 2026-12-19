@@ -88,11 +88,11 @@ export const SYSTEM_CHART = {
     meta: "UROS · CURRENT LOC ▽",
     /** Body paragraph (chart-sturm__blurb) */
     blurb:
-      `Sturm is one of many moons of Uros considered to be Splinter Nation territory. It is also considered one of the most habitable moons in Uros' orbit. It hovers closer to its parent's surface than its brother and sister moons, within the inner orbit nearer Uros' rings. The moon has an extensive history that has resulted in its current environment.
+      `One of Uros' many moons, Sturm is not predominantly controlled by any nation but it still populated  and is therefore considered to splinter nation territory. While being one of the more habitable moons in Uros' orbit, it is also considered more dangerous on account of its environment, which has developed due to its war-torn history. Sturm hovers closer to its parent's surface than its sibling  moons, being within Uros' inner orbit.
       <br><br>
-      Most Uros moons are rather cold due to their distance from the central sun. However, Sturm's atmosphere and ozone layer serve to magnify the rays of the sun, leading to the moon being far hotter than its siblings and therefore developing a vastly different environment with its own water cycle. Sturm's surface is primarily white sands, broken up by dense rainforests. These forests are most prevalent where the sun's heat is most concentrated. Water often gets trapped within these forests, making them places where life can thrive. The coolest regions of the moon are at either pole, where there are large collections of ice over miles of water.
+      Unlock most of Uros' cold moons, Sturm's atmosphere magnifies sun rays, making the moon one of the hottest of Uros' moons. Sturm's surface is primarily white sands, broken up by dense rainforests. These forests are most prevalent in areas where the sun's heat is most concentrated. Water often gets "trapped" within these forests' radius, making them places where life can thrive. The coolest regions of the moon would be at either pole, where there are large collections of ice over miles of water. 
       <br><br>
-      Sturm's unique environment is the result of events that took place when its parent planet went by an older name: <b>Zezura</b>. During the First Belt War, the Empire launched Holy Crusades in Zezurian Belt Orbit to claim contested territory. However, resistance from old Zezura resulted in this moon receiving its name: a place of great turbulence, a storm. This conflict impeded the Empire's efforts to terraform and claim the moon, but did not cease them entirely. When the First Belt War came to an end, Sturm was in turn abandoned, and all that was left there were the dregs of the Zezurian crusades. The moon is a residual, its population hailing from all over the system, and its environment a mixture produced by incomplete terraforming and great battles.`,
+      Sturm's unique environment developed during the First Belt Wars when Uros was still known as Zezura. During the Wars, the Empire launched Holy Crusades into Zezurian Belt orbit to claim contested territory. Sturm was one of the most conflicted moons, the warfare leveling much of the moon. This conflict gave the moon its current name, meaning a place of great turbulence. This conflict impeded the Empire's efforts to terraform and claim the moon, but did not cease them entirely. When the First Belt War came to an end, Sturm was in turn abandoned, and all that was left there would be the dregs of the crusades. The moon is a residual, its population hailing from all over the system, and its environment a mixture of environments made by incomplete terraforming and great battles. `,
   },
 
   /*
@@ -131,116 +131,156 @@ export const PLANET_NAME_ALIASES = {};
    sealId  → links to Dominion Seal (not shown as text until Imperial bind)
    --------------------------------------------------------------------------- */
 export const PLANET_DOSSIERS = {
-  /* ----- PLANET — QAMOR ----- */
-  qamor: {
-    title: "QAMOR",
-    sealId: "devotion",
-    facts:
-      `Qamor, the planet closest to The Nine's sun, is one of the hottest worlds in The Nine, while also dropping to some of the coldest temperatures during nightfall. Qamor's inhospitable surface made it difficult to grow colonies or terraform the planet, even with Empire technology. As such, the primary purpose of Qamor quickly became the harvest of its resources, primarily metal. In the time the planet has been under Empire control, the entirety of the planet has been converted into the largest mining site in The Nine. Eighty-five percent of Qamor's population is composed of working miners who live and work beneath the surface.
-      <br><br>
-      The internal structure of Qamor is very hollow, allowing for the construction of working habitats for the miners that are set around one another due to the bizarre gravity within the planet.
-      <br><br>
-      The metal harvested from the planet accounts for a massive portion of the Empire's weapon, armor, and vehicle production. Additionally, the gases that are harvested are also exported for other technologies, including agriculture.`,
-    sealWhy:
-      `The seal of <b>Devotion</b> is represented by Qamor. The faith and loyalty of Qamor's population to the Empress is that from which Arkhidian derives its resources and vast armory.`
-  },
-
-  /* ----- PLANET — IKEPH ----- */
-  ikeph: {
-    title: "IKEPH",
-    sealId: "erudition",
-    facts:
-      `Ikeph is the second-closest planet to the center of The Nine. The planet has been under Arkhidian control since the Empire's inception. Its name, meaning "Great Forest", was given to it on account of Ikeph possessing the densest biosphere among The Nine.
-      <br><br>
-      While Deshret was the first planet to be fully terraformed, the Ikeph crusades and its terraformation took place concurrently. As such, Ikeph's current environment is the result of several hundred years of Arkhidian terraformation and testing. In fact, Ikeph's terraformation made it one of the earliest planets to develop a breathable atmosphere. Ikeph would go on to be used to produce a breathable atmosphere for multiple Empire-owned celestial bodies. However, the primary export of the planet is not its breathable gas, but instead the great deal of food that is produced on its surface.
-      <br><br>
-      Ikeph's dense biosphere includes both wildlife and plant life, all of which is sustained by the humidity of the planet. When it is not incredibly hot and sunny, the planet has persistently aggressive storms.`,
-    sealWhy:
-      `The seal of <b>Erudition</b> is represented by Ikeph. Wisdom and knowledge of the Empress's laws and her faith are what have allowed the planet to thrive and support the Empire's ration stores. In fact, the terraformation of the planet began with the construction of the first Scarlet Church.`,
-  },
-
-  /* ----- PLANET — TERRA ----- */
-  terra: {
-    title: "TERRA",
-    sealId: "resolution",
-    facts: `Terra is the third planet from the sun in The Nine. It is the origin of human life in the system. It was made uninhabitable after the Profane Fall, forcing humans to escape their homeland in an event called the Terra Exodus. Now, the planet is considered hallowed land by all, to be left untouched. Past mistakes shall remain in the past.
-    <br><br>
-    From space, the planet appears primarily composed of rocky desert, as much of Terra's supposed greenery has died and its water has been dried out or taken. The planet's clouds are still visible, not least of which is a sizable, indefinite storm. This storm has been likened to <b>Teavicta</b>'s endless red storm.`,
-    sealWhy:
-      `The seal of <b>Resolution</b> is represented by Terra. The planet serves as an example of human endurance under punishment to one's faith, body, and mind, and of the perseverance of those faithful to the Red Empress. As the origin point of humanity, Terra and its Exodus are often cited as the source of the Empire phrase of unity: kullu dima'ina ahmar.`,
-  },
-
-  /* ----- PLANET — DESHRET ----- */
-  deshret: {
-    title: "DESHRET",
-    sealId: "communion",
-    facts:
-      `Deshret is the fourth planet from the sun and the capital planet of the Arkhidian Empire. It is credited as one of the earliest colonized planets in The Nine and is one of the few fully terraformed planets that can support human life without O.A. suits. Arkhidian control over the planet has been unchallenged since the Terra Exodus.
-      <br><br>
-      Deshret's surface is primarily composed of beautiful red sands speckled with rocky terrain and large dunes. The planet's surface temperature rises to high heat during the day and is cold at night, with no formal seasons, but instead brief waxing and waning periods of shifting temperature and weather. The planet's heat means weather events such as snow and rain are exceedingly rare, but not impossible. The lack of humidity on the planet has not prevented a great deal of plant and animal life. Life thrives under the watchful eyes of the Beacons of the great Arkhidian cities, almost all of which rest near the Tri-Oceans: Al-Euphra, Al-Tairah, and Al-Dagra.`,
-    sealWhy:
-      "The seal of <b>Communion</b> is represented by Deshret. The crown of the Arkhidian Empire, of course, links to oneness with the Empress, her empire, and her people. Those born on the Red Sand, closer to The Empress's Embrace, feel all the closer to her and her people. Hence the Arkhidian phrase: All our Blood is Red.",
-  },
-
-  /* ----- PLANET — TEAVICTA ----- */
-  teavicta: {
-    title: "TEAVICTA",
-    sealId: "justice",
-    facts:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Turpis egestas integer eget aliquet nibh praesent tristique magna sit amet purus gravida quis blandit turpis cursus in hac habitasse platea dictumst.",
-    sealWhy:
-      "Quis enim lobortis scelerisque fermentum dui faucibus in ornare quam viverra orci sagittis eu volutpat odio facilisis mauris sit amet massa vitae tortor condimentum lacinia Justice.",
-  },
-
-  /* ----- PLANET — UROS ----- */
-  uros: {
-    title: "UROS",
-    sealId: "ambition",
-    facts:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Elementum sagittis vitae et leo duis ut diam quam nulla porttitor massa id neque aliquam vestibulum morbi blandit cursus risus at ultrices.",
-    sealWhy:
-      "Mi sit amet mauris commodo quis imperdiet massa tincidunt nunc pulvinar sapien et ligula ullamcorper malesuada proin libero nunc consequat interdum varius sit amet mattis Ambition.",
-  },
-
-  /* ----- PLANET — HEIXIN ----- */
-  heixin: {
-    title: "HEIXIN",
-    sealId: "dominance",
-    facts:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Semper auctor neque vitae tempus quam pellentesque nec nam aliquam sem et tortor consequat id porta nibh venenatis cras sed felis eget.",
-    sealWhy:
-      "Volutpat ac tincidunt vitae semper quis lectus nulla at volutpat diam ut venenatis tellus in metus vulputate eu scelerisque felis imperdiet proin fermentum leo vel Dominance.",
-  },
-
-  /* ----- PLANET — HAIDER ----- */
-  haider: {
-    title: "HAIDER",
-    sealId: "sacrifice",
-    facts:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus nullam eget felis eget nunc lobortis mattis aliquam faucibus purus in massa tempor nec feugiat nisl pretium fusce id velit ut.",
-    sealWhy:
-      "Tortor dignissim convallis aenean et tortor at risus viverra adipiscing at in tellus integer feugiat scelerisque varius morbi enim nunc faucibus a pellentesque sit amet Sacrifice.",
-  },
-
-  /* ----- PLANET — VOL ----- */
-  vol: {
-    title: "VOL",
-    sealId: "vengeance",
-    facts:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Enim nulla aliquet porttitor lacus luctus accumsan tortor posuere ac ut consequat semper viverra nam libero justo laoreet sit amet cursus.",
-    sealWhy:
-      "Sit amet dictum sit amet justo donec enim diam vulputate ut pharetra sit amet aliquam id diam maecenas ultricies mi eget mauris pharetra et ultrices neque Vengeance.",
-  },
-
-  /* ----- MOON — NU LUNAE (after the pass key; no wire globe) ----- */
-  "teavicta-mystery": {
-    title: SYSTEM_CHART.mystery.solvedName,
-    /** Text-only writeup — the chart does not spin a sphere above this one. */
-    globe: false,
-    meta: "M.O.S.",
-    facts:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.<br><br>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-  },
+    /* ----- PLANET — QAMOR ----- */
+    qamor: {
+      title: "QAMOR",
+      sealId: "devotion",
+      facts:
+        `Qamor is the planet closest to The Nine's sun and the hottest in the system. It also possesses some of the coldest recorded temperatures during its nightfall. Qamor has been under Arkhidian control for the majority of its history.
+        <br><br>
+        Qamor's inhospitable surface and lack of atmosphere are responsible for its completely barren outer environment. The planet's composition is almost entirely rock and metal. As such, the primary purpose of Qamor is the harvesting of its resources. Currently, the entirety of the planet serves as the largest mining operation in The Nine. Eighty-five percent of Qamor's population is composed of working miners who live and work beneath the surface. This status quo has made Qamor's internal structure hollow enough for an environment of tunnels and caves to develop. These networks have allowed for the construction of working habitats for the miners. The unorthodox gravity within the planet has also allowed for the construction of architecture that would not be possible on other planets.
+        <br><br>
+        The metal harvested from the planet accounts for a massive portion of the Empire's weapon, armor, and vehicle production. Additionally, the gases harvested are exported for use in other technologies, including agriculture.`,
+      sealWhy:
+        `The seal of <b>Devotion</b> is represented by Qamor. The faith and loyalty expressed by Qamor's population embody this seal. It is from this faith that Her empire derives its resources and vast armory.`
+    },
+  
+    /* ----- PLANET — IKEPH ----- */
+    ikeph: {
+      title: "IKEPH",
+      sealId: "erudition",
+      facts:
+        `Ikeph is the second planet from the sun and has been under Arkhidian control since the Empire's inception. The planet was given a name meaning "Great Forest" as it possesses the densest biosphere among The Nine.
+        <br><br>
+        Ikeph's dense biosphere possesses a great deal of prominent plant life but is equally dense with wildlife. Almost the entirety of its surface is composed of forests, giving its exterior an appearance of green, red, and yellow. Furthermore, while the atmosphere blocks out a great deal of sunlight, its proximity to the central star makes it one of the hottest planets. Ikeph has an incredibly high water content in order to support its life, which, in combination with its heat, makes the planet highly humid and regularly cloudy. The most common weather occurrences are rain and storms, which happen regularly in almost all regions.
+        <br><br>
+        The Ikeph crusades, along with its subsequent terraformation, took place concurrently with the first full-planet terraformation on Deshret. Ikeph is the site of the earliest known Scarlet Church, constructed by Ahmar Cyril, which is the reason for the planet's abundance, as its terraformation began soon afterward. Ikeph's current environment is the result of one of the longest terraformation periods in Arkhidian history. Furthermore, the planet's early terraformation made it one of the first to develop a breathable atmosphere. Ikeph would go on to be used to produce a breathable atmosphere for multiple Empire-owned celestial bodies. However, the primary export of the planet is not its breathable gas but instead food, as the planet serves as the largest exporter of animals and plants in the system.`,
+      sealWhy:
+        `The seal of <b>Erudition</b> is represented by Ikeph. Wisdom and knowledge of the Empress's laws and her faith are what have allowed the planet to thrive and support the Empire.`,
+    },
+  
+    /* ----- PLANET — TERRA ----- */
+    terra: {
+      title: "ARDA",
+      sealId: "resolution",
+      facts:
+        `Arda, known to Nivia as Coronae, is the third planet from the sun and the land of the ancestors to whom all humans can trace their DNA. After the Profane Fall, the ancestors were forced to escape in the event now known as the Exodus or the Nashwad Crossing. The planet is hallowed land and has been left untouched for all of recorded history.
+        <br><br>
+        Nothing is known of Arda's surface. The planet's most notable visual trait is the sizable, indefinite storm that is visible from space. This storm has been likened to <b>Teavicta</b>'s endless red storm.`,
+      sealWhy:
+        `The seal of <b>Resolution</b> is represented by Arda. To invoke this seal is to invoke the endurance of the ancestors, whose ability to withstand punishment to their faith, bodies, and minds resulted in the birth of the Empire. The faithful's perseverance is rewarded. Arda, as the ground of the ancestors, is venerated in Ardesh: kullu dima'ina ahmar.`,
+    },
+  
+    /* ----- PLANET — DESHRET ----- */
+    deshret: {
+      title: "DESHRET",
+      sealId: "communion",
+      facts:
+        `Deshret is the fourth planet from the sun and the capital planet of the Arkhidian Empire. It is credited as one of the earliest planets to be colonized and fully terraformed to support human life. Arkhidian control over the planet has been unchallenged since the Exodus.
+        <br><br>
+        Deshret's surface is primarily composed of red sands arcing into large dunes, broken up by rocky terrain. The planet's temperature varies from high heat during the day to extreme cold at night. While the climate of Deshret is not distinguished into formal seasons, there are semi-consistent but brief periods of shifting weather. The planet's heat and lack of humidity mean that weather events such as snow or rain are exceedingly rare. Instead, the most common weather occurrences are sandstorms, which are sometimes aggressive enough to produce lightning.
+        <br><br>
+        The harsh natural environment on Deshret has not prevented the development of plant and animal life. The ecosystem that has developed since the planet's terraformation is what has allowed for the development of the largest Arkhidian colonies and cities, around which life thrives. The great Arkhidian cities each rest near one of the three oceans that exist on Deshret: Al-Euphra, Al-Tairah, and Al-Dagra. The most notable of these cities is The Embrace, where the Throne of the Scarlet Empress sits.`,
+      sealWhy:
+        `The Seal of <b>Communion</b> is represented by Deshret. The planet where the Empire began and where She rests encapsulates an individual's oneness with Her empire and Her people. Those born on the Red Sand, near or within the Empress's Embrace, are all the closer to Her. It is on the surface of Deshret that the Arkhidian phrase <b>kullu dima'ina ahmar</b> was born.`,
+    },
+  
+    /* ----- PLANET — TEAVICTA ----- */
+    teavicta: {
+      title: "TEAVICTA",
+      sealId: "justice",
+      facts:
+        `Teavicta is the fifth planet from the sun and the largest in the system. It is one of the three planets in The Nine that are currently unclaimed by any nation. In fact, in all recorded history, no nation has ever claimed it.
+        <br><br>
+        Teavicta is composed almost entirely of gaseous storms, meaning it lacks any discernible surface. Furthermore, these storms produce high-speed and constant lightning. The most potent of these storms can be seen from Teavicta's exterior and is most often described as a "red eye." The planet's weather, in addition to the toxicity of the air, makes the environment of Teavicta the most abrasive in The Nine.
+        <br><br>
+        The terraformation of the gas giant has been the pursuit of several factions throughout time, with no recorded success. These colonization efforts are further contested on account of the constant turmoil that has continued within the orbit of Teavicta. Currently, there are no publicly disclosed efforts by the Empire or any other faction to reattempt the colonization of Teavicta. Rather, Teavicta's many moons are the focus of territorial expansion.`,
+      sealWhy:
+        `The Seal of <b>Justice</b> is represented by Teavicta. The overwhelming strength of Teavicta's atmosphere is a reflection of the potency of lawfulness invoked by the Scarlet Faith. This seal symbolizes every Arkhidian's duty to testify against heresy. The gas giant's great red storm is famously used in concert with the planet's seal and is said to represent the watchful eye of the Empress.`,
+    },
+  
+    /* ----- PLANET — UROS ----- */
+    uros: {
+      title: "UROS",
+      sealId: "ambition",
+      facts:
+        `Uros is the sixth planet from the sun and the second-largest in the system. Uros is one of three planets in the system that are currently unclaimed by any nation, in addition to being one of three planets in the system possessing a Cincture. Furthermore, it is the planet with the most moons. These facts, in concert, have led to Uros becoming one of the most contested orbits in The Nine, with the majority of splinter nations existing among Uros' moons.
+        <br><br>
+        Uros' most striking visual traits are the concentric rings encircling the planet's exterior. These rings are composed of rock, metal, and ice. However, the innermost ring is the man-made Cincture. The composition of the planet itself is primarily gas, with its atmosphere divided into layers of increasing density as they approach the core. The innermost layers are highly toxic and constantly storming, while the outermost layers, though not as toxic, possess dangerously high-speed winds. Even entering Uros' atmosphere is difficult thanks to the outer layers. The gas layer safest for settlement is sometimes called the Hase layer. This layer is primarily composed of oxygen and hydrogen, making it safe to breathe in. Furthermore, the Hase layer has the least aggressive weather patterns, only experiencing weather events as a byproduct of the conditions present in the layers above and below it. Weather occurrences within the Hase layer include rain, lightning, and a phenomenon known as a dual vortex. A dual vortex occurs as a result of wind from the outer and inner layers spinning in such a way that tornadoes form from above and below, meeting in the middle and forming a larger vortex.
+        <br><br>
+        Uros has no natural ground that can be safely stood on. However, due to the presence of metal particulates and static electricity produced by dense gas storms, the Hase layer has unique gravitational properties that cause mass of the proper composition to float and remain in the layer. By taking advantage of this property, the sky cities could be built. As the name implies, these are large-scale cities that rest on earth made from Uros' natural resources, supported by the gravitational anomalies of the Hase layer.
+        <br><br>
+        During the lifetime of the Zurian Genocracy, Uros was the nation's capital planet. During this period, Uros was instead named Zezura. The sky cities were constructed by the Zurian Genocracy during this period. The production of the sky cities and even the division of Uros' atmosphere into layers are byproducts of the Zurian-made Cincture on the planet's exterior. Uros' Cincture was the first to be constructed, achieving for the planet what future Cinctures would go on to achieve as well. The Uros Cincture balances the atmosphere and regulates gravity. The Cincture's construction allowed Uros' atmosphere to be divided, creating safe living conditions and the correct circumstances for the sky cities to be constructed.
+        <br><br>
+        Following the end of the Zurian Genocracy at the conclusion of the First Belt Wars, the planet was renamed Uros by the new Nivian Republic. The planet has gone unclaimed by any nation since it was renamed, as conflict with Nivia over Uros and the territory within its orbit is at the core of the ongoing Second Belt Wars.`,
+      sealWhy:
+        `The Seal of <b>Ambition</b> is represented by Uros. Uros' history represents the heights to which ambition may raise one, yet also the depths to which too great an ambition may cause one to fall. To invoke the seal of Ambition is to proclaim that your faith in Her may allow for your own ambitions and that your ambitions belong to the Empire.`,
+    },
+  
+    /* ----- PLANET — HEIXIN ----- */
+    heixin: {
+      title: "HEIXIN",
+      sealId: "dominance",
+      facts:
+        `Heixin is the seventh planet from the sun and the coldest in The Nine. Nivians refer to the planet as "The Great Winter." It is one of Nivia's twin capital planets alongside Haider and is also one of three planets in the system possessing a Cincture.
+        <br><br>
+        Heixin's composition is primarily liquid, gas, and rock, with a particularly high concentration of water. The freezing climate of the planet has produced an environment comprised of flatlands of ice, snowy fields, and icy mountain ranges. There are instances of rivers and other water-based formations in certain warmer areas of Heixin. There are also areas of Heixin that are particularly cold relative to the majority of the environment, so much so that liquids often freeze instantly in these areas. Weather events on the planet include snow, hail, and rolling clouds of mist known to Nivians as "frau." Frau can range from relatively temperate, obscuring fog to mist so incredibly cold that it is dangerous to be within. Though frau normally appears at lower altitudes, thicker clouds are sometimes categorized as frau by Nivians due to their effects on the environment, often making it even colder and blocking out sunlight for long periods.
+        <br><br>
+        The environment of Heixin has developed as a direct result of its Cincture, which is visible from the exterior of the planet as it encircles its circumference. The Cincture is responsible for regulating the climate and gravity of the planet. When the belt was constructed, it was determined that freezing much of the planet would be the most effective way to make its environment tolerable, which is why the Cincture enhances Heixin's frigid atmosphere.
+        <br><br>
+        Due to the thick clouds that circulate on Heixin, entire regions will go without sunlight for cycles on end. As such, much of Nivian construction is meant to work around this natural property of the planet. Cities on Heixin are often constructed within or around the planet's ice. As such, many of the cities can be seen with continuous auroras around them due to the light-refracting properties of the ice.
+        <br><br>
+        The harshness of Heixin's environment has not precluded it from having a fairly busy ecosystem that includes various plants and animals. Animals on Heixin are rarely seen, as most operate by hiding themselves within the environment, whether to avoid predators or catch prey. Many of the predators on the planet are highly dangerous, as they have evolved to withstand the severe environment and therefore possess features that make them extremely lethal to individuals. It is currently believed that only forty percent of Heixin's animals have been identified.`,
+      sealWhy:
+        `The Seal of <b>Dominance</b> is represented by Heixin. The planet's extreme environment reflects the Empire's philosophy of dominance. This seal projects unyielding force and a will to crusade and claim in Her name and for the good of Her Empire.`,
+    },
+  
+    /* ----- PLANET — HAIDER ----- */
+    haider: {
+      title: "HAIDER",
+      sealId: "sacrifice",
+      facts:
+        `Haider is the eighth planet from the sun and the densest in The Nine. Nivians refer to the planet as "The Great Lake." It is one of Nivia's twin capital planets alongside Heixin and is also one of three planets in the system possessing a Cincture.
+        <br><br>
+        Haider is primarily composed of various metals and liquids, with an especially high concentration of water. Its water content, in concert with its temperate to hot climate, means that rainfall is an especially common weather occurrence, alongside typhoons and large-scale tsunamis. Furthermore, the planet's surface environment is primarily flat, appearing like a massive ocean. Haider's surface has a unique "walk-on-water" effect: the majority of its surface can be walked on in spite of being liquid. This is due to Haider's abundance of Yeisig, the densest known liquid. The planet's surface is where a great deal of Yeisig collects. As a result, despite still responding like a liquid, the surface can be walked on due to its density.
+        <br><br>
+        The Yeisig layer allows for various natural structures to form on Haider's surface. Variances in the quantity of Yeisig in a certain area can create large altitude drops, forming drop-off waterfalls and underwater cataracts. Other natural features on Haider include mountainous "spikes" made from collections of metal and liquid prominences. Prominences on Haider are large loops of liquid that spring from the surface due to gravitational anomalies. Prominences often last decades or longer, cementing them as more akin to features than phenomena. However, smaller, briefer prominences do occur.
+        <br><br>
+        Haider's environment is primarily a product of its Cincture, which loops around the circumference of the planet, regulating its climate, gravity, and even the distribution of the substances in its makeup. Yeisig, as a substance, was actually discovered as a result of the construction of the Haider Cincture and was subsequently used to cultivate an environment that was viable for settlement and construction. Nivian cities on Haider exist primarily below the surface as large-scale networks. These cities are marked by towering pillars and buildings that can be seen from great distances on the surface. The majority of Haider's plant and animal life also exists within the water, though there are exceptions that live above the surface.`,
+      sealWhy:
+        `The Seal of <b>Sacrifice</b> is represented by Haider. In the efforts to claim Haider, many Arkhidian lives have been lost. To invoke the seal of Sacrifice is to proclaim your willingness to die for the sake of Her Empire, so it may thrive and expand.`,
+    },
+  
+    /* ----- PLANET — VOL ----- */
+    vol: {
+      title: "VOL",
+      sealId: "vengeance",
+      facts:
+        `Vol is the ninth planet from the sun, making it the farthest planet from the center of The Nine. Vol is the smallest planet in the system and one of the three planets not currently under any faction's control.
+        <br><br>
+        Vol lies within the Hyade belt, or the region of rock and ice debris that encircles the system and lies beyond the orbit of Haider. This area of the system is completely inhospitable, making Vol incredibly difficult to colonize. Little is known of its composition or environment, as no known manned mission has been sent to the planet.
+        <br><br>
+        The Hyade belt is known to possess some unknown ascendant properties, making it likely that Vol will remain untouched until more can be learned.`,
+      sealWhy:
+        `The Seal of <b>Vengeance</b> is represented by Vol. The planet's unique nature echoes the fear that the wrath of the Empress invokes. It is the duty of every Arkhidian to embody this seal against all of Her Empire's enemies and heretics.`,
+    },
+  
+    /* ----- MOON — NU LUNAE (after the pass key; no wire globe) ----- */
+    "teavicta-mystery": {
+      title: SYSTEM_CHART.mystery.solvedName,
+      /** Text-only writeup — the chart does not spin a sphere above this one. */
+      globe: false,
+      facts:
+        `The Nu-Lunae is one of several Mobile Orbital Settlements (M.O.S.) constructed in secret. These M.O.S. have been sent on their own unique missions to begin establish footholds in the orbit of certain key celestial bodies within The Nine. Nu-Lunae's mission is to orbit Teavicta and begin collecting resources from and information on the planet.
+        <br><br>
+        The satellite has the accommodations and resources to feed and house its 512 crewmembers for multiple decades if necessary. These supplies on board include materials agriculture, mining, gas harvesting, research, and self defense.
+        <br><br>
+        Furthermore, the Nu-Lunae is equipped with multiple smaller ships known as Enkidus, which are built with the intense wind pressure, heat, and debris on Teavicta in mind so that crew may enter and exist orbit safely with any collected material. 
+        <br><br>
+        A larger scout and assault ship is on board as well, named the Libera-Gilga. This ship is fully equipped for the purposes of self defense or search and rescue should any Enkidu's be lost. 
+        <br><br>
+        The Nu-Lunae is equipped with a military caliber Kharon that has been repurposed from the now decommissioned Hive ship, the A.C.E. Troth. The engine mind's identification is Kharon-Celeste.`,
+    },
 };
 
 /* ---------------------------------------------------------------------------
